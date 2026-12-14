@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyblock Forge Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#10131a; --panel:#151922; --panel2:#1b2030; --line:#262c3d; --line2:#323a50;
+  --text:#e8ebf3; --mute:#8a93a8; --dim:#5d6578;
+  --gold:#f5c542; --gold2:#ffdd7a; --goldbg:rgba(245,197,66,.10);
+  --green:#3ddc84; --greenbg:rgba(61,220,132,.10); --red:#ff5c6c; --redbg:rgba(255,92,108,.10);
+  --blue:#5aa9ff; --bluebg:rgba(90,169,255,.10); --purple:#b38cff; --purplebg:rgba(179,140,255,.12);
+  --orange:#ff9f43; --orangebg:rgba(255,159,67,.12); --teal:#2dd4bf; --tealbg:rgba(45,212,191,.12);
+  --r:14px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+body{background:radial-gradient(1200px 500px at 70% -200px,rgba(245,197,66,.08),transparent),radial-gradient(900px 400px at -10% 0,rgba(90,169,255,.06),transparent),var(--bg);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+/* header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,13,18,.78);border-bottom:1px solid var(--line)}
+.hbar{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.logo .gem{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#ff8a3d);display:grid;place-items:center;color:#1a1200;font-size:16px;box-shadow:0 4px 18px rgba(245,197,66,.35)}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--mute);letter-spacing:.02em}
+nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:12px}
+nav button{border:0;background:transparent;padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--mute);font-weight:600}
+nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+nav button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle}
+.status{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
+.pill.ok i{background:var(--green);box-shadow:0 0 8px var(--green)} .pill.load i{background:var(--gold);animation:pulse 1s infinite} .pill.err i{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+.btn{border:1px solid var(--line2);background:var(--panel2);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#ffb03a);color:#1a1200;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08);color:#1a1200}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+/* layout */
+.page{display:none;padding-top:24px}.page.on{display:block}
+.grid>*{min-width:0}
+.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card{margin-top:16px}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:7px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:800}
+.card .sub{color:var(--mute);font-size:12.5px;margin:0 0 14px}
+.sticky{position:sticky;top:76px}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:600;margin:12px 0 6px}
+.in{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;outline:none;transition:.15s}
+.in:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--goldbg)}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:600;font-size:12.5px}
+.seg button.on{background:var(--panel2);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--line2)}
+.hint{font-size:11.5px;color:var(--dim);margin-top:6px}
+/* search */
+.search{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:320px;overflow:auto;z-index:30;display:none}
+.sugg.on{display:block}
+.sugg div{padding:7px 12px;align-items:center;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.sugg div:last-child{border:0}
+.sugg div:hover,.sugg div.act{background:var(--goldbg)}
+.sugg small{color:var(--dim);font-family:var(--mono);font-size:10.5px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--mute)}
+.chip:hover{border-color:var(--gold);color:var(--gold2);border-style:solid}
+.targets{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.tgt{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 8px}
+.tgt .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgt input{width:62px;text-align:center;background:var(--panel);border:1px solid var(--line2);border-radius:7px;padding:4px}
+.x{border:0;background:transparent;color:var(--dim);cursor:pointer;font-size:16px;padding:2px 8px;border-radius:6px}
+.x:hover{color:var(--red);background:var(--redbg)}
+.empty{color:var(--dim);text-align:center;padding:26px 10px;font-size:13px;border:1px dashed var(--line2);border-radius:12px}
+/* strategy cards */
+.strats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){.strats{grid-template-columns:1fr}}
+.strat{position:relative;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;transition:.15s}
+.strat:hover{border-color:var(--line2);transform:translateY(-1px)}
+.strat.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(245,197,66,.08),var(--panel));box-shadow:0 0 0 3px var(--goldbg)}
+.strat .t{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.strat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.strat .m{font-size:12px;color:var(--mute)}
+.strat .tag{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--greenbg);color:var(--green)}
+.save{color:var(--green);font-weight:700}.loss{color:var(--red);font-weight:700}
+/* summary bar */
+.sumbar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+@media(max-width:700px){.sumbar{grid-template-columns:repeat(2,1fr)}}
+.sumbar div{background:var(--panel);padding:12px 14px}
+.sumbar b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.sumbar span{font-size:11.5px;color:var(--mute);font-weight:600}
+.meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transition:width .4s}
+.meter.over i{background:linear-gradient(90deg,var(--orange),var(--red))}
+/* tabs inside result */
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px -18px 16px;padding:0 14px}
+.subtabs button{border:0;background:transparent;padding:10px 12px;cursor:pointer;color:var(--mute);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtabs button.on{color:var(--gold2);border-color:var(--gold)}
+/* plan */
+.plan h3{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:10px;font-weight:700}
+.plan h3:first-child{margin-top:4px}
+.plan h3 .st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--goldbg);color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.plan h3 .amt{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--mute);font-weight:600}
+.plan p.lead{color:var(--mute);margin:-4px 0 10px;font-size:13px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:6px}
+.li .q{font-family:var(--mono);font-weight:600;color:var(--gold2);min-width:74px;font-size:13px}
+.li .nm{flex:1;font-weight:500}
+.li .nm small{display:block;color:var(--dim);font-size:11.5px;font-weight:400}
+.li .c{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li .c small{display:block;text-align:right;color:var(--dim);font-size:10.5px}
+.li.done{opacity:.45}.li.done .nm{text-decoration:line-through}
+.li input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px;cursor:pointer}
+.badge{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.b-bz{background:var(--bluebg);color:var(--blue)} .b-ah{background:var(--purplebg);color:var(--purple)}
+.b-forge{background:var(--orangebg);color:var(--orange)} .b-craft{background:var(--tealbg);color:var(--teal)}
+.b-own{background:var(--greenbg);color:var(--green)} .b-none{background:var(--redbg);color:var(--red)}
+.alloc{display:grid;gap:6px}
+.alloc .li .bar{flex:0 0 120px;height:6px;background:var(--panel2);border-radius:9px;overflow:hidden}
+.alloc .li .bar i{display:block;height:100%;background:var(--gold)}
+.callout{padding:12px 14px;border-radius:12px;font-size:13px;margin:10px 0;display:flex;gap:10px;align-items:flex-start}
+.callout.warn{background:var(--orangebg);border:1px solid rgba(255,159,67,.3);color:#ffd2a6}
+.callout.good{background:var(--greenbg);border:1px solid rgba(61,220,132,.3);color:#b7f5d2}
+.callout.info{background:var(--bluebg);border:1px solid rgba(90,169,255,.3);color:#c5e0ff}
+.callout.bad{background:var(--redbg);border:1px solid rgba(255,92,108,.3);color:#ffc4ca}
+/* tree */
+.tree{font-size:13.5px;overflow-x:auto}
+.node{border-left:1px solid var(--line2);margin-left:10px;padding-left:14px}
+.tree>.node{border:0;margin:0;padding:0}
+.nrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;margin:2px 0}
+.nrow:hover{background:var(--panel2)}
+.tog{width:18px;height:18px;border:0;background:transparent;color:var(--dim);cursor:pointer;padding:0;transition:.15s;font-size:11px}
+.tog.c{transform:rotate(-90deg)} .tog.leaf{visibility:hidden}
+.nrow .q{font-family:var(--mono);color:var(--gold2);font-size:12.5px;min-width:56px}
+.nrow .nm{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow .alt{font-size:11.5px;color:var(--dim);white-space:nowrap;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nrow .nm{flex:1 1 140px}
+@media(max-width:1100px){.nrow .alt .p{display:none}}
+.nrow .alt button{border:1px solid var(--line2);background:transparent;color:var(--mute);border-radius:6px;padding:1px 7px;font-size:11px;cursor:pointer;margin-left:4px}
+.nrow .alt button:hover{border-color:var(--gold);color:var(--gold2)}
+.nrow .alt button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold)}
+.nrow .c{font-family:var(--mono);font-size:12.5px;min-width:76px;text-align:right}
+.kids.c{display:none}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);cursor:default}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+tr:hover td{background:rgba(255,255,255,.015)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--green)}.dn{color:var(--red)}
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+@media(max-width:700px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat span{font-size:11.5px;color:var(--mute);font-weight:600}
+.stat b{display:block;font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums}
+.avatar{width:44px;height:44px;border-radius:10px;background:var(--panel2);image-rendering:pixelated}
+.steps{counter-reset:s;margin:8px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 30px;color:var(--mute);font-size:13px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--gold)}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;transition:.25s;pointer-events:none;z-index:50;font-weight:500}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.loading{display:flex;align-items:center;gap:10px;color:var(--mute);padding:30px;justify-content:center}
+.spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hero{text-align:center;padding:50px 20px}
+.hero .big{font-size:44px}
+.hero h3{margin:10px 0 6px;font-size:18px}
+.hero p{color:var(--mute);max-width:420px;margin:0 auto 16px}
+.spark{display:block}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;margin-top:12px;user-select:none}
+.switch input{display:none}
+.switch .sw{width:34px;height:20px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;flex:0 0 auto}
+.switch .sw::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.sw{background:var(--gold)}
+.switch input:checked+.sw::after{left:17px}
+.switch.dis{opacity:.45;cursor:default}
+.mono{font-family:var(--mono)}
+.ic{width:24px;height:24px;image-rendering:pixelated;object-fit:contain;flex:0 0 auto;border-radius:6px;background:rgba(255,255,255,.035);padding:2px}
+.ic.lg{width:34px;height:34px;border-radius:8px}.ic.xl{width:56px;height:56px;border-radius:12px;padding:6px;background:var(--panel2);border:1px solid var(--line2)}
+.ic.sm{width:20px;height:20px;padding:1px}
+.ic.fb{display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:var(--mute);background:var(--panel2)}
+.cell{display:flex;align-items:center;gap:10px}
+.pinb{border:0;background:transparent;cursor:pointer;opacity:0;font-size:13px;padding:3px 5px;border-radius:7px;filter:grayscale(1);transition:.15s;flex:0 0 auto}
+.li:hover .pinb,.nrow:hover .pinb,tr:hover .pinb,.tgt:hover .pinb{opacity:.55}
+.pinb:hover{opacity:1!important;filter:none;background:var(--goldbg)}.pinb.on{opacity:1!important;filter:none}
+.hero-icons{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+.hero-icons .ic{animation:bob 3s ease-in-out infinite}.hero-icons .ic:nth-child(2){animation-delay:.3s}.hero-icons .ic:nth-child(3){animation-delay:.6s}.hero-icons .ic:nth-child(4){animation-delay:.9s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:7px;background:rgba(21,25,34,.86);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:40;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+#dock .lbl{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.06em;padding:0 6px 0 8px;text-transform:uppercase;white-space:nowrap}
+.dchip{position:relative;display:flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap;transition:.15s;cursor:default}
+.dchip:hover{border-color:var(--gold);transform:translateY(-2px)}
+.dchip .pv{display:flex;flex-direction:column;line-height:1.15}
+.dchip b{font-family:var(--mono);font-size:12.5px}.dchip .ch{font-size:10.5px;font-weight:700}
+.dchip .rm{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--mute);font-size:11px;display:none;cursor:pointer;padding:0;line-height:16px}
+.dchip:hover .rm{display:block}.dchip .rm:hover{color:var(--red);border-color:var(--red)}
+.dchip.flash{animation:fl 1s}@keyframes fl{0%{box-shadow:0 0 0 0 var(--gold)}100%{box-shadow:0 0 0 10px transparent}}
+.tgt{flex-wrap:wrap}
+.tup{min-width:0;max-width:100%;flex:1 0 100%;display:flex;align-items:center;gap:8px;padding:6px 2px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.tup .btn{padding:4px 10px;font-size:12px}
+.tup small{min-width:0;color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tup small.has{color:var(--gold2)}
+#modal{position:fixed;inset:0;background:rgba(5,6,10,.72);backdrop-filter:blur(6px);z-index:70;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+#modal.on{display:flex}
+.mbox{width:min(780px,100%);background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line2);border-radius:20px;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.mhead{display:flex;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mhead h3{margin:0;font-size:18px}.mhead p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.msec{padding:16px 20px;border-bottom:1px solid var(--line)}
+.msec h4{margin:0 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.msec h4 .tot{margin-left:auto;font-family:var(--mono);color:var(--mute);font-size:12.5px;font-weight:600}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin-bottom:6px;flex-wrap:wrap}
+.slot.off{opacity:.5}
+.slot input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px}
+.slot .unl{font-size:11.5px;color:var(--dim);flex:1;min-width:120px}
+.sel{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font-size:12.5px;cursor:pointer}
+.gt{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.03em;min-width:78px;text-align:center}
+.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.echips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.echip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:4px 4px 4px 6px;font-size:12.5px}
+.echip .pr{font-family:var(--mono);color:var(--mute);font-size:11.5px}
+.qadd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qadd .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px}
+.tgl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin-bottom:6px}
+.tgl .nm{flex:1;font-weight:500}.tgl .nm small{display:block;color:var(--dim);font-size:11.5px;font-weight:400}
+.tgl input[type=range]{accent-color:var(--gold);width:150px}
+.tgl .val{font-family:var(--mono);font-weight:700;color:var(--gold2);min-width:26px;text-align:right}
+.mfoot{display:flex;align-items:center;gap:10px;padding:14px 20px;position:sticky;bottom:0;background:var(--panel);border-radius:0 0 20px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mfoot .big{font-size:20px;font-weight:800;font-family:var(--mono)}
+.nrow.upg{color:var(--gold2);font-weight:700;font-size:12.5px}
+#tip{position:fixed;z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;width:240px;box-shadow:0 20px 50px rgba(0,0,0,.6);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;font-size:12.5px}
+#tip.on{opacity:1;transform:none}
+#tip .h{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#tip .h b{display:block;font-size:13.5px;line-height:1.2}#tip .h small{color:var(--dim);font-size:11px}
+#tip .kv{display:flex;justify-content:space-between;color:var(--mute);padding:3px 0}#tip .kv b{color:var(--text);font-family:var(--mono);font-weight:600}
+#tip .sp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.muted{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo"><div class="gem">◆</div><div>Forge Planner<small>Hypixel SkyBlock</small></div></div>
+    <nav id="nav">
+      <button data-p="plan" class="on">Planner</button>
+      <button data-p="profile">My Profile<span class="dot" id="profDot" style="display:none"></span></button>
+      <button data-p="watch">Price Watch</button>
+    </nav>
+    <div class="status">
+      <span class="pill" id="pBz"><i></i>Bazaar</span>
+      <span class="pill" id="pAh"><i></i>Auction House</span>
+      <button class="btn sm" id="refreshBtn" title="Refresh prices">↻ Refresh</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<!-- ================= PLANNER ================= -->
+<section class="page on" id="page-plan">
+  <div class="grid">
+    <div class="sticky">
+      <div class="card">
+        <h2><span class="n">1</span>What do you want?</h2>
+        <p class="sub">Search any SkyBlock item, or pick a preset.</p>
+        <div class="search">
+          <input class="in" id="q" placeholder="e.g. Helmet of Divan, Gemstone Chamber…" autocomplete="off">
+          <div class="sugg" id="sugg"></div>
+        </div>
+        <div class="presets" id="presets"></div>
+        <div class="targets" id="targets"></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>How do you buy?</h2>
+        <label class="f">Bazaar pricing</label>
+        <div class="seg" id="bzMode">
+          <button data-v="order" class="on">Buy orders</button>
+          <button data-v="instant">Instant buy</button>
+        </div>
+        <div class="hint" id="bzHint">Cheaper, but you wait for orders to fill.</div>
+        <label class="f">Budget (coins)</label>
+        <input class="in mono" id="budget" placeholder="e.g. 200m (blank = use profile coins)">
+        <label class="switch" id="ownSw"><input type="checkbox" id="useOwned" checked><span class="sw"></span><span>Use items from my profile</span></label>
+        <div class="hint" id="ownHint">Load your profile in <a href="#" data-goto="profile">My Profile</a> to subtract what you already own.</div>
+        <label class="switch"><input type="checkbox" id="noCompact"><span class="sw"></span><span>Skip gemstone compacting</span></label>
+        <div class="hint">Buy gems at Fine tier or above, instead of crafting them up from millions of Rough gems.</div>
+        <div class="row" style="margin-top:12px;gap:10px">
+          <div style="flex:1"><label class="f" style="margin-top:0">Forge slots</label><input class="in mono" id="slots" type="number" min="1" max="7" value="4"></div>
+          <div style="flex:1"><label class="f" style="margin-top:0">Quick Forge %</label><input class="in mono" id="quick" type="number" min="0" max="30" value="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="result">
+      <div class="card hero" id="heroEmpty">
+        <div class="hero-icons" id="heroIcons"></div>
+        <h3>Plan your next gear upgrade</h3>
+        <p>Add an item on the left. The planner compares buying it outright with forging or crafting every part, using live Bazaar and AH prices, and finds the cheapest mix.</p>
+        <button class="btn primary" id="heroDivan">Try: Full Divan's Armor</button>
+      </div>
+      <div id="resBody" style="display:none">
+        <div class="strats" id="strats"></div>
+        <div class="sumbar" id="sumbar"></div>
+        <div class="card">
+          <div class="subtabs" id="subtabs">
+            <button data-t="plan" class="on">📋 Step-by-step plan</button>
+            <button data-t="tree">🌳 Recipe tree</button>
+            <button data-t="shop">🛒 Shopping list</button>
+          </div>
+          <div id="tab-plan" class="plan"></div>
+          <div id="tab-tree" class="tree" style="display:none"></div>
+          <div id="tab-shop" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="page" id="page-profile">
+  <div class="grid">
+    <div class="sticky">
+      <div class="card">
+        <h2>🔗 Connect your profile</h2>
+        <p class="sub">Reads your inventory, ender chest, backpacks, sacks, vault, purse and bank.</p>
+        <label class="f">Minecraft username</label>
+        <input class="in" id="ign" placeholder="Your IGN">
+        <label class="f">Hypixel API key</label>
+        <input class="in mono" id="apikey" type="password" placeholder="xxxxxxxx-xxxx-…">
+        <div class="hint">Stored only in this browser. Get a free key at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>.</div>
+        <button class="btn primary" id="loadProf" style="width:100%;justify-content:center;margin-top:14px">Load profile</button>
+        <div id="profSel" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h2>❓ Missing items?</h2>
+        <ol class="steps">
+          <li>In SkyBlock open <b>SkyBlock Menu → Settings → API Settings</b>.</li>
+          <li>Turn on <b>Inventory, Banking, Sacks, Vault</b> API.</li>
+          <li>Wait a few minutes, then reload here.</li>
+        </ol>
+      </div>
+    </div>
+    <div id="profBody">
+      <div class="card hero"><div class="big">👤</div><h3>No profile loaded</h3><p>Connect your account and the planner will use the materials you already have, check your coins against the plan, and tell you what to sell if you're short.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WATCH ================= -->
+<section class="page" id="page-watch">
+  <div class="card">
+    <h2>📌 Pinned &amp; Price Watch</h2>
+    <p class="sub">Pin any item (📌 on any row in the app) to track it here and in the dock at the bottom. Hover a dock item for a quick summary. Price history is saved in this browser each time prices refresh. Turn on auto-refresh to keep collecting it.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <div class="search" style="flex:1;min-width:240px">
+        <input class="in" id="wq" placeholder="Search an item to pin…" autocomplete="off">
+        <div class="sugg" id="wsugg"></div>
+      </div>
+      <label class="switch" style="margin:0"><input type="checkbox" id="auto"><span class="sw"></span><span>Auto-refresh every 60s</span></label>
+    </div>
+    <div id="watchBody" style="margin-top:16px"></div>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<div id="dock"></div><div id="tip"></div><div id="modal"></div>
+
+<script>
+/* ============================ utilities ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NEU='https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/items/';
+const API='https://api.hypixel.net/v2';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function fmt(n,dec){if(n==null||!isFinite(n))return '—';const a=Math.abs(n);
+  if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e4)return (n/1e3).toFixed(1)+'k';
+  if(a>=1000)return Math.round(n).toLocaleString();return (dec!=null?n.toFixed(dec):(a<10&&n%1?n.toFixed(1):Math.round(n).toString()))}
+const num=n=>Math.round(n).toLocaleString();
+function fmtTime(sec){if(!sec)return '—';const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.round(sec%3600/60);
+  return [d&&d+'d',h&&h+'h',(!d&&m)&&m+'m'].filter(Boolean).join(' ')||'<1m'}
+function parseCoins(s){if(!s)return null;s=String(s).trim().toLowerCase().replace(/,/g,'');const m=s.match(/^([\d.]+)\s*([kmb]?)$/);if(!m)return null;
+  return parseFloat(m[1])*({'':1,k:1e3,m:1e6,b:1e9}[m[2]])}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+async function getJSON(url,opt){const r=await fetch(url,opt);const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.cause)||('HTTP '+r.status));return j}
+function setPill(id,cls,txt){const p=$(id);p.className='pill '+cls;p.innerHTML='<i></i>'+txt}
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?s+'s ago':Math.round(s/60)+'m ago'};
+
+/* icons & pins */
+const ICON='https://sky.coflnet.com/static/icon/';
+function ic(id,cls=''){if(id.startsWith('ENCHANTMENT_'))id='ENCHANTED_BOOK';if(id==='SKYBLOCK_COIN')id='GOLD_NUGGET';return `<img class="ic ${cls}" loading="lazy" alt="" data-n="${esc(name(id))}" src="${ICON}${encodeURIComponent(id)}" onerror="icFail(this)">`}
+function icFail(img){const s=document.createElement('span');s.className=img.className+' fb';s.textContent=(img.dataset.n||'?')[0];img.replaceWith(s)}
+const isPinned=id=>S.pins.some(p=>p.id===id);
+const pinBtn=id=>`<button class="pinb ${isPinned(id)?'on':''}" data-pin="${esc(id)}" title="${isPinned(id)?'Unpin':'Pin to track'}">📌</button>`;
+
+/* NBT */
+async function gunzip(b64){const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(ds).arrayBuffer())}
+function parseNBT(buf){const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength),td=new TextDecoder();let o=0;
+  const rs=()=>{const l=dv.getUint16(o);o+=2;const s=td.decode(buf.subarray(o,o+l));o+=l;return s};
+  function rp(t){switch(t){
+    case 1:return dv.getInt8(o++);case 2:{const v=dv.getInt16(o);o+=2;return v}case 3:{const v=dv.getInt32(o);o+=4;return v}
+    case 4:{const h=dv.getInt32(o),l=dv.getUint32(o+4);o+=8;return h*4294967296+l}case 5:{const v=dv.getFloat32(o);o+=4;return v}
+    case 6:{const v=dv.getFloat64(o);o+=8;return v}case 7:{const n=dv.getInt32(o);o+=4;o+=n;return null}case 8:return rs();
+    case 9:{const et=dv.getInt8(o++),n=dv.getInt32(o);o+=4;const a=[];for(let i=0;i<n;i++)a.push(rp(et));return a}
+    case 10:{const c={};for(;;){const tt=dv.getInt8(o++);if(tt===0)break;const k=rs();c[k]=rp(tt)}return c}
+    case 11:{const n=dv.getInt32(o);o+=4;o+=4*n;return null}case 12:{const n=dv.getInt32(o);o+=4;o+=8*n;return null}}
+    throw new Error('bad nbt tag '+t)}
+  const t=dv.getInt8(o++);rs();return rp(t)}
+async function nbtItems(b64){try{const r=parseNBT(await gunzip(b64));return (r.i||[]).filter(x=>x&&x.tag)}catch(e){return []}}
+function itemId(e){const ea=e.tag&&e.tag.ExtraAttributes;return ea&&ea.id}
+
+/* ============================ state ============================ */
+const S={
+  bz:{},meta:{},bzTime:0,ah:null,ahTime:0,ahCache:{},names:{},neu:{},
+  targets:ls.get('sbp.targets',[]),overrides:ls.get('sbp.ovr',{}),
+  set:Object.assign({bz:'order',budget:'',slots:4,quick:0,useOwned:true,noCompact:true},ls.get('sbp.set',{})),
+  strat:'optimal',tab:'plan',done:ls.get('sbp.done',{}),
+  profile:null,collapsed:{},pins:ls.get('sbp.pins',null)||ls.get('sbp.watch',[]).map(id=>({id,t:Date.now(),p0:null})),hist:ls.get('sbp.hist',{})
+};
+const saveT=()=>ls.set('sbp.targets',S.targets), saveSet=()=>ls.set('sbp.set',S.set);
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function enchName(id){const m=id.match(/^ENCHANTMENT_(ULTIMATE_)?(.+)_(\d+)$/);if(!m)return null;return m[2].split('_').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ')+' '+(ROM[+m[3]]||m[3])}
+const name=id=>id==='SKYBLOCK_COIN'?'Coins':(id.startsWith('ENCHANTMENT_')&&enchName(id))||S.names[id]||(S.neu[id]&&S.neu[id].name)||id.split(/[_:]/).map(w=>w[0]+w.slice(1).toLowerCase()).join(' ');
+
+const PRESETS=[
+  {label:"Divan's Armor (full set)",items:[['DIVAN_HELMET',1],['DIVAN_CHESTPLATE',1],['DIVAN_LEGGINGS',1],['DIVAN_BOOTS',1]]},
+  {label:"Divan's fully upgraded",items:[['DIVAN_HELMET',1],['DIVAN_CHESTPLATE',1],['DIVAN_LEGGINGS',1],['DIVAN_BOOTS',1]],full:true},
+  {label:'Gemstone Mixture ×10',items:[['GEMSTONE_MIXTURE',10]]},
+  {label:'Gemstone Chamber ×4',items:[['GEMSTONE_CHAMBER',4]]},
+];
+
+/* ============================ data loading ============================ */
+async function loadNames(){
+  const c=ls.get('sbp.names2',null);
+  if(c&&Date.now()-c.t<3*864e5){S.names=c.m;S.meta=c.meta;return}
+  try{const j=await getJSON(API+'/resources/skyblock/items');const m={},meta={};
+    for(const it of j.items){m[it.id]=it.name.replace(/§./g,'');const st=it.stats||{};const x={};
+      if(it.category)x.c=it.category;if(it.tier)x.t=it.tier;if(it.gemstone_slots)x.g=it.gemstone_slots.map(g=>[g.slot_type,(g.costs||[]).map(c=>c.type==='COINS'?['SKYBLOCK_COIN',c.coins]:[c.item_id,c.amount||1])]);
+      if(st.MINING_SPEED||st.MINING_FORTUNE)x.mi=1;if(Object.keys(x).length)meta[it.id]=x}
+    S.names=m;S.meta=meta;ls.set('sbp.names2',{t:Date.now(),m,meta})}
+  catch(e){if(c){S.names=c.m;S.meta=c.meta}}
+}
+async function loadBazaar(){
+  setPill('#pBz','load','Bazaar');
+  try{const j=await getJSON(API+'/skyblock/bazaar');S.bz=j.products;S.bzTime=j.lastUpdated||Date.now();setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));recordWatch('bz')}
+  catch(e){setPill('#pBz','err','Bazaar failed');console.error(e)}
+}
+async function loadAH(){
+  setPill('#pAh','load','AH · loading');
+  try{
+    const first=await getJSON(API+'/skyblock/auctions?page=0');const pages=first.totalPages;const all=[first];let done=1;
+    const idx=[...Array(pages).keys()].slice(1);
+    await Promise.all(Array.from({length:6},async()=>{while(idx.length){const p=idx.shift();try{all.push(await getJSON(API+'/skyblock/auctions?page='+p))}catch(e){}done++;setPill('#pAh','load',`AH · ${Math.round(done/pages*100)}%`)}}));
+    const list=[];for(const pg of all)for(const a of pg.auctions)if(a.bin)list.push({n:a.item_name.replace(/§./g,''),p:a.starting_bid,b:a.item_bytes});
+    list.sort((a,b)=>a.p-b.p);S.ah=list;S.ahTime=Date.now();S.ahCache={};
+    setPill('#pAh','ok',`AH · ${num(list.length)} BINs`);
+  }catch(e){setPill('#pAh','err','AH failed');console.error(e)}
+}
+async function decodeAuctionId(a){if(a.id!==undefined)return a.id;const it=await nbtItems(a.b);a.id=it[0]?itemId(it[0]):null;return a.id}
+async function lowestBin(id){
+  if(!S.ah)return null;if(id in S.ahCache)return S.ahCache[id];
+  const nm=S.names[id];let res=null;
+  if(nm){let tries=0;for(const a of S.ah){if(!a.n.includes(nm))continue;if(++tries>60)break;if(await decodeAuctionId(a)===id){res=a.p;break}}}
+  S.ahCache[id]=res;return res;
+}
+function normId(s){return s.replace(/-(\d+)$/,':$1')}
+async function getNeu(id){
+  if(S.neu[id])return S.neu[id];
+  const ck='sbp.neu.'+id,c=ls.get(ck,null);
+  if(c&&Date.now()-c.t<2*864e5){S.neu[id]=c.v;return c.v}
+  let v={recipes:[],name:null};
+  try{const r=await fetch(NEU+encodeURIComponent(id.replace(':','-'))+'.json');
+    if(r.ok){const d=await r.json();v.name=(d.displayname||'').replace(/§./g,'')||null;v.req=d.crafttext||'';
+      const raw=[];if(d.recipe)raw.push(Object.assign({type:'crafting'},d.recipe));if(Array.isArray(d.recipes))raw.push(...d.recipes);
+      for(const r of raw){const type=r.type||'crafting';if(type!=='crafting'&&type!=='forge')continue;
+        let inputs=[];if(type==='forge')inputs=r.inputs||[];else for(const k of['A1','A2','A3','B1','B2','B3','C1','C2','C3'])if(r[k])inputs.push(r[k]);
+        const agg={};for(const s of inputs){const i=s.lastIndexOf(':');const iid=normId(s.slice(0,i)),n=parseFloat(s.slice(i+1))||1;agg[iid]=(agg[iid]||0)+n}
+        if(!Object.keys(agg).length)continue;
+        const key=JSON.stringify(agg)+type;if(v.recipes.some(x=>x.key===key))continue;
+        v.recipes.push({key,type,inputs:Object.entries(agg),count:r.count||1,duration:r.duration||0})}}
+  }catch(e){}
+  S.neu[id]=v;ls.set(ck,{t:Date.now(),v});return v;
+}
+async function prefetch(ids){
+  const seen=new Set(),q=[...ids.map(i=>[i,0])];
+  while(q.length&&seen.size<350){
+    const batch=q.splice(0,12).filter(([i])=>!seen.has(i));batch.forEach(([i])=>seen.add(i));
+    const res=await Promise.all(batch.map(([i])=>getNeu(i)));
+    res.forEach((v,k)=>{const d=batch[k][1];if(d<9)for(const r of v.recipes)for(const[iid]of r.inputs)if(!seen.has(iid)&&iid!=='SKYBLOCK_COIN')q.push([iid,d+1])});
+  }
+  if(S.ah)for(const id of seen)if(!S.bz[id]&&id!=='SKYBLOCK_COIN')await lowestBin(id);
+}
+
+/* ============================ pricing ============================ */
+function bzUnit(id){const p=S.bz[id];if(!p)return null;
+  if(S.set.bz==='order'){const top=p.sell_summary[0];return top?top.pricePerUnit+0.1:(p.quick_status.sellPrice||p.quick_status.buyPrice||null)}
+  const top=p.buy_summary[0];return top?top.pricePerUnit:(p.quick_status.buyPrice||null)}
+function bzTotal(id,qty){const p=S.bz[id];if(S.set.bz==='order'||!p.buy_summary.length)return bzUnit(id)*qty;
+  let left=qty,c=0,last=0;for(const o of p.buy_summary){const t=Math.min(left,o.amount);c+=t*o.pricePerUnit;left-=t;last=o.pricePerUnit;if(!left)break}
+  return c+left*last*1.05}
+function market(id){if(id==='SKYBLOCK_COIN')return{unit:1,src:'coins'};
+  const b=bzUnit(id);if(b)return{unit:b,src:'BZ'};if(id.startsWith('ENCHANTMENT_')&&S.bz[id])return{unit:0,src:'TABLE'};const a=S.ahCache[id];if(a)return{unit:a,src:'AH'};return{unit:Infinity,src:null}}
+function marketTotal(id,qty){const m=market(id);if(m.src==='BZ')return bzTotal(id,qty);return m.unit*qty}
+function sellValue(id){const p=S.bz[id];if(p){const top=p.sell_summary[0];const v=top?top.pricePerUnit:p.quick_status.sellPrice;return v?{unit:v*0.9875,src:'BZ'}:null}
+  const a=S.ahCache[id];if(a){const fee=a<1e7?.01:a<1e8?.02:.025;return{unit:a*(1-fee-(a>1e6?.01:0)),src:'AH'}}return null}
+
+/* ============================ upgrades ============================ */
+const GEMS=['RUBY','AMETHYST','JADE','SAPPHIRE','AMBER','TOPAZ','JASPER','OPAL','ONYX','AQUAMARINE','CITRINE','PERIDOT'];
+const GENERIC={COMBAT:['JASPER','SAPPHIRE','RUBY','AMETHYST','ONYX','AQUAMARINE'],OFFENSIVE:['SAPPHIRE','JASPER'],DEFENSIVE:['AMETHYST','RUBY','OPAL'],MINING:['JADE','AMBER','TOPAZ','SAPPHIRE','AQUAMARINE','PERIDOT','CITRINE','ONYX','OPAL'],UNIVERSAL:GEMS,CHISEL:['AMBER','TOPAZ','JADE','SAPPHIRE']};
+const TIERS=['ROUGH','FLAWED','FINE','FLAWLESS','PERFECT'];
+const GCOL={RUBY:'#ff5c6c',AMETHYST:'#b38cff',JADE:'#3ddc84',SAPPHIRE:'#5aa9ff',AMBER:'#ff9f43',TOPAZ:'#f5e042',JASPER:'#ff6ad5',OPAL:'#e8ebf3',ONYX:'#8a93a8',AQUAMARINE:'#2dd4bf',CITRINE:'#ffd166',PERIDOT:'#a3e635'};
+const ARMOR=['HELMET','CHESTPLATE','LEGGINGS','BOOTS'];
+const ENCH_SUGG={
+  ARMOR:['PROTECTION_5','GROWTH_5','PROTECTION_6','GROWTH_6','REJUVENATE_5','ULTIMATE_LEGION_5','ULTIMATE_WISDOM_5','ULTIMATE_LAST_STAND_5','THORNS_3'],
+  HELMET:['RESPIRATION_3','AQUA_AFFINITY_1','BIG_BRAIN_5'],BOOTS:['FEATHER_FALLING_10','DEPTH_STRIDER_3','SUGAR_RUSH_3'],CHESTPLATE:['COUNTER_STRIKE_5','TRUE_PROTECTION_1'],LEGGINGS:['SMARTY_PANTS_5'],
+  SWORD:['SHARPNESS_6','CRITICAL_6','ENDER_SLAYER_6','GIANT_KILLER_6','LIFE_STEAL_4','LOOTING_4','SCAVENGER_5','ULTIMATE_SOUL_EATER_5','ULTIMATE_CHIMERA_5','ULTIMATE_ONE_FOR_ALL_1'],
+  BOW:['POWER_6','OVERLOAD_5','SNIPE_4','ULTIMATE_DUPLEX_5','ULTIMATE_SOUL_EATER_5'],
+  DRILL:['EFFICIENCY_5','FORTUNE_4','PRISTINE_5','COMPACT_10','ULTIMATE_FLASH_5'],PICKAXE:['EFFICIENCY_5','FORTUNE_4','PRISTINE_5','COMPACT_10'],
+};
+function enchSugg(id){const c=(S.meta[id]||{}).c||'';const out=[...(ARMOR.includes(c)?ENCH_SUGG.ARMOR:[]),...(ENCH_SUGG[c]||[])];return [...new Set(out)].map(e=>'ENCHANTMENT_'+e).filter(e=>S.bz[e])}
+function gemId(slotType,g){const type=GEMS.includes(slotType)?slotType:(g.type||GENERIC[slotType]?.[0]||'JASPER');return `${g.tier||'FLAWLESS'}_${type}_GEM`}
+function upgradeList(t){const u=t.up;if(!u)return[];const out=[];const m=S.meta[t.id]||{};
+  (m.g||[]).forEach(([st,costs],i)=>{const g=u.gems&&u.gems[i];if(!g||!g.on)return;
+    for(const[cid,n]of costs)out.push([cid,n,'Slot unlocks']);out.push([gemId(st,g),1,'Gemstones'])});
+  for(const e of u.ench||[])out.push([e,1,'Enchantments']);
+  if(u.reforge){out.push([u.reforge,1,'Reforge']);if(u.refCost)out.push(['SKYBLOCK_COIN',u.refCost,'Reforge'])}
+  if(u.recomb)out.push(['RECOMBOBULATOR_3000',1,'Recombobulator']);
+  if(u.hpb)out.push(['HOT_POTATO_BOOK',u.hpb,'Potato books']);if(u.fpb)out.push(['FUMING_POTATO_BOOK',u.fpb,'Potato books']);
+  for(const[x,n]of u.extra||[])out.push([x,n,'Extra']);
+  const agg={};for(const[id,n,g]of out){const k=id+'|'+g;(agg[k]=agg[k]||[id,0,g])[1]+=n}return Object.values(agg)}
+function upSummary(t){const u=t.up;if(!u)return'';const p=[];const gems=Object.values(u.gems||{}).filter(g=>g.on).length;
+  if(gems)p.push(gems+' gem'+(gems>1?'s':''));if((u.ench||[]).length)p.push(u.ench.length+' ench');if(u.reforge)p.push(name(u.reforge));if(u.recomb)p.push('recomb');
+  if(u.hpb||u.fpb)p.push((u.hpb||0)+(u.fpb||0)+' potato books');if((u.extra||[]).length)p.push(u.extra.length+' extra');return p.join(' · ')}
+function recommended(id){const m=S.meta[id]||{};const c=m.c||'';const u={gems:{},ench:[],reforge:'',refCost:0,recomb:true,hpb:0,fpb:0,extra:[]};
+  (m.g||[]).forEach(([st],i)=>{u.gems[i]={on:true,tier:'FLAWLESS',type:GEMS.includes(st)?undefined:(m.mi?(GENERIC[st]||GEMS).find(x=>['JADE','AMBER','TOPAZ'].includes(x))||(GENERIC[st]||GEMS)[0]:(GENERIC[st]||GEMS)[0])}});
+  const isGear=ARMOR.includes(c)||['SWORD','BOW','LONGSWORD','WAND','DRILL','PICKAXE','GAUNTLET'].includes(c);
+  if(ARMOR.includes(c))u.ench=['ENCHANTMENT_PROTECTION_5','ENCHANTMENT_GROWTH_5'].filter(e=>S.bz[e]);
+  else if(c==='SWORD'||c==='LONGSWORD')u.ench=['ENCHANTMENT_SHARPNESS_6','ENCHANTMENT_CRITICAL_6'].filter(e=>S.bz[e]);
+  else if(c==='DRILL'||c==='PICKAXE')u.ench=['ENCHANTMENT_EFFICIENCY_5'].filter(e=>S.bz[e]);
+  if(m.mi&&ARMOR.includes(c))u.reforge='JADERALD';
+  if(isGear&&c!=='DRILL'&&c!=='PICKAXE'){u.hpb=10;u.fpb=5}
+  if(m.t==='MYTHIC'||m.t==='DIVINE')u.recomb=false;return u}
+
+/* ============================ optimizer ============================ */
+function solve(strat,noCompact=S.set.noCompact){
+  const memo={};const isCompact=id=>/^(FLAWED|FINE)_[A-Z]+_GEM$/.test(id);
+  function unit(id,stack){
+    if(memo[id])return memo[id];
+    const m=market(id);let craft={cost:Infinity,r:null};
+    if(!stack.has(id)&&stack.size<12&&!(noCompact&&isCompact(id))){stack.add(id);
+      for(const r of (S.neu[id]?S.neu[id].recipes:[])){let s=0;for(const[iid,n]of r.inputs){s+=unit(iid,stack).cost*n;if(!isFinite(s))break}
+        const c=s/r.count;if(c<craft.cost)craft={cost:c,r}}
+      stack.delete(id)}
+    let method;const ov=strat==='optimal'?S.overrides[id]:null;
+    if(ov==='buy'&&isFinite(m.unit))method='buy';else if(ov==='craft'&&isFinite(craft.cost))method='craft';
+    else if(strat==='buy')method=isFinite(m.unit)?'buy':'craft';
+    else if(strat==='craft')method=isFinite(craft.cost)?'craft':'buy';
+    else method=craft.cost<m.unit?'craft':'buy';
+    const res={method,cost:method==='buy'?m.unit:craft.cost,buy:m.unit,src:m.src,craft:craft.cost,r:craft.r};
+    if(!stack.size||!stack.has(id))memo[id]=res;return res;
+  }
+  const pool=Object.assign({},(S.set.useOwned&&S.profile)?S.profile.owned:{});
+  function expand(id,qty,depth){
+    const u=unit(id,new Set());
+    const have=Math.min(pool[id]||0,qty);if(have)pool[id]-=have;const need=qty-have;
+    const n={id,qty,have,need,depth,u,children:[],cost:0,method:need?u.method:'owned'};
+    if(!need)return n;
+    if(u.method==='buy'||!u.r){n.method=isFinite(u.buy)?'buy':'none';n.src=u.src;n.cost=isFinite(u.buy)?marketTotal(id,need):0;return n}
+    n.crafts=Math.ceil(need/u.r.count);n.r=u.r;
+    for(const[iid,c]of u.r.inputs){const ch=expand(iid,c*n.crafts,depth+1);n.children.push(ch);n.cost+=ch.cost}
+    return n;
+  }
+  const roots=S.targets.map(t=>{const r=expand(t.id,t.qty,0);const ups=upgradeList(t);
+    if(ups.length){r.ups=ups.map(([id,n,g])=>{const c=expand(id,n*t.qty,1);c.group=g;return c});r.upCost=r.ups.reduce((a,c)=>a+c.cost,0);r.baseCost=r.cost;r.cost+=r.upCost;r.t=t}return r});
+  // aggregate
+  const leaves={},crafts={},forges={},owned={},missing={};let total=0;
+  (function walk(ns){for(const n of ns){
+    if(n.have)owned[n.id]=(owned[n.id]||0)+n.have;
+    if(n.method==='buy'){const L=leaves[n.id]||(leaves[n.id]={id:n.id,qty:0,cost:0,src:n.src});L.qty+=n.need;L.cost+=n.cost}
+    if(n.method==='none')missing[n.id]=(missing[n.id]||0)+n.need;
+    if(n.method==='craft'){const tgt=n.r.type==='forge'?forges:crafts;const k=n.id;const A=tgt[k]||(tgt[k]={id:n.id,crafts:0,out:0,r:n.r,depth:0});A.crafts+=n.crafts;A.out+=n.crafts*n.r.count;A.depth=Math.max(A.depth,n.depth)}
+    walk(n.children);if(n.ups)walk(n.ups)}})(roots);
+  for(const l of Object.values(leaves))total+=l.cost;
+  // forge time
+  const q=1-(+S.set.quick||0)/100,slots=Math.max(1,+S.set.slots||1);
+  const fl=Object.values(forges);let forgeSum=0,wall=0;const byD={};
+  for(const f of fl){forgeSum+=f.crafts*f.r.duration*q;(byD[f.depth]=byD[f.depth]||[]).push(...Array(f.crafts).fill(f.r.duration*q))}
+  for(const d of Object.keys(byD).sort((a,b)=>b-a)){const jobs=byD[d].sort((a,b)=>b-a),L=Array(slots).fill(0);for(const j of jobs){L.sort((a,b)=>a-b);L[0]+=j}wall+=Math.max(...L)}
+  return{strat,roots,leaves,crafts,forges,owned,missing,total,forgeSum,wall,ok:!Object.keys(missing).length};
+}
+
+/* ============================ rendering: planner ============================ */
+let lastSolve=null,computing=0;
+async function recompute(){
+  renderTargets();
+  if(!S.targets.length){$('#heroEmpty').style.display='';$('#resBody').style.display='none';return}
+  $('#heroEmpty').style.display='none';$('#resBody').style.display='';
+  const my=++computing;
+  if(!S.targets.every(t=>S.neu[t.id])){$('#tab-plan').innerHTML='<div class="loading"><div class="spin"></div>Loading recipes…</div>'}
+  await prefetch([...S.targets.map(t=>t.id),...S.targets.flatMap(t=>upgradeList(t).map(x=>x[0]))]);if(my!==computing)return;
+  const all={buy:solve('buy'),optimal:solve('optimal'),craft:solve('craft')};all.compactSave=S.set.noCompact?all.optimal.total-solve('optimal',false).total:0;lastSolve=all;
+  renderStrats(all);renderResult(all[S.strat]);
+}
+function budgetVal(){const b=parseCoins(S.set.budget);if(b!=null)return{v:b,src:'budget'};if(S.profile)return{v:S.profile.purse+S.profile.bank,src:'profile'};return null}
+function renderStrats(all){
+  const buy=all.buy.total;const best=Math.min(...['buy','optimal','craft'].map(k=>all[k].ok?all[k].total:Infinity));
+  const defs=[['buy','Buy finished','Buy the items directly from AH or Bazaar'],['optimal','Cheapest mix','Buys or forges each part, whichever costs less'],['craft','Forge everything','Forge or craft every part down to raw materials']];
+  let bestK=null;for(const[k]of defs)if(all[k].ok&&all[k].total===best&&!bestK)bestK=k;
+  $('#strats').innerHTML=defs.map(([k,t,d])=>{const s=all[k];const diff=buy-s.total;
+    return `<div class="strat ${S.strat===k?'on':''}" data-s="${k}">${k===bestK&&isFinite(best)?'<span class="tag">BEST</span>':''}
+      <div class="t">${t}</div><div class="v">${s.ok?fmt(s.total):'<span class="loss" style="font-size:16px">Missing prices</span>'}</div>
+      <div class="m">${k==='buy'?d:(s.ok&&isFinite(diff)&&all.buy.ok?(diff>=0?`<span class="save">Save ${fmt(diff)}</span>`:`<span class="loss">${fmt(-diff)} more</span>`)+' vs buying':d)}</div>
+      <div class="m" style="margin-top:6px">${s.wall?'⏱ '+fmtTime(s.wall)+' forging':'⚡ Instant'}</div></div>`}).join('');
+  $$('#strats .strat').forEach(e=>e.onclick=()=>{S.strat=e.dataset.s;renderStrats(lastSolve);renderResult(lastSolve[S.strat])});
+}
+function badge(n){if(n.method==='owned')return'<span class="badge b-own">OWNED</span>';if(n.method==='none')return'<span class="badge b-none">NO PRICE</span>';
+  if(n.method==='buy')return n.src==='TABLE'?'<span class="badge b-own">ENCH TABLE</span>':n.src==='AH'?'<span class="badge b-ah">AH</span>':n.src==='coins'?'<span class="badge b-own">COINS</span>':'<span class="badge b-bz">BAZAAR</span>';
+  return n.r.type==='forge'?`<span class="badge b-forge">FORGE ${fmtTime(n.r.duration)}</span>`:'<span class="badge b-craft">CRAFT</span>'}
+function renderResult(s){
+  const b=budgetVal(),spend=s.total,ownedVal=Object.entries(s.owned).reduce((a,[id,q])=>a+(isFinite(market(id).unit)?market(id).unit*q:0),0);
+  const pct=b?Math.min(100,spend/b.v*100):0;
+  $('#sumbar').innerHTML=`
+    <div><span>Coins to spend</span><b>${fmt(spend)}</b></div>
+    <div><span>${b?(b.src==='profile'?'Your coins (purse + bank)':'Budget'):'Budget'}</span><b>${b?fmt(b.v):'<span class="muted" style="font-size:13px">Not set</span>'}</b>${b?`<div class="meter ${spend>b.v?'over':''}"><i style="width:${pct}%"></i></div>`:''}</div>
+    <div><span>Owned items used</span><b class="${ownedVal?'save':''}">${ownedVal?fmt(ownedVal):'—'}</b></div>
+    <div><span>Forge time (est.)</span><b>${s.wall?fmtTime(s.wall):'None'}</b>${s.forgeSum?`<span>${fmtTime(s.forgeSum)} of slot time</span>`:''}</div>`;
+  renderPlan(s,b);renderTree(s);renderShop(s);
+}
+function li(key,q,label,sub,cost,costSub,bdg){const d=S.done[key];const id=key.slice(key.indexOf(':')+1);
+  return `<div class="li ${d?'done':''}"><input type="checkbox" data-done="${esc(key)}" ${d?'checked':''}><span class="q">${q}</span>${ic(id,'lg')}<span class="nm">${esc(label)}${sub?`<small>${sub}</small>`:''}</span>${bdg||''}<span class="c">${cost}${costSub?`<small>${costSub}</small>`:''}</span>${pinBtn(id)}</div>`}
+function renderPlan(s,b){
+  const h=[];let step=0;const sum=a=>a.reduce((x,y)=>x+y,0);
+  // allocation
+  const alloc=s.roots.map(r=>({id:r.id,nm:name(r.id)+(r.ups?' + upgrades':''),q:r.qty,c:r.cost}));
+  h.push(`<h3><span class="st">Overview</span>Budget allocation<span class="amt">${fmt(s.total)} total</span></h3><div class="alloc">`+
+    alloc.map(a=>`<div class="li"><span class="q">${a.q}×</span>${ic(a.id,'lg')}<span class="nm">${esc(a.nm)}</span><span class="bar"><i style="width:${s.total?a.c/s.total*100:0}%"></i></span><span class="c">${fmt(a.c)}</span>${pinBtn(a.id)}</div>`).join('')+`</div>`);
+  if(b){const left=b.v-s.total;h.push(left>=0?`<div class="callout good">✅ <div>You can afford this plan. You'll have <b>${fmt(left)}</b> left over${b.src==='profile'?' from your purse + bank':''}.</div></div>`
+    :`<div class="callout bad">⚠️ <div>You're <b>${fmt(-left)}</b> short. ${S.profile?'See <b>Funding</b> at the bottom for items you can sell.':'Load your profile to see which items you could sell.'}</div></div>`)}
+  if(s.strat==='optimal'&&lastSolve&&lastSolve.compactSave>1e5)h.push(`<div class="callout info">💎 <div>Crafting gems up from Rough would save another <b>${fmt(lastSolve.compactSave)}</b>, but it means buying and compacting millions of roughs. Turn off <b>Skip gemstone compacting</b> on the left to include it.</div></div>`);
+  if(!s.ok)h.push(`<div class="callout warn">⚠️ <div>No price for: ${Object.keys(s.missing).map(name).map(esc).join(', ')}. ${S.ah?'These may be untradeable or have no listings right now.':'The Auction House is still loading. Prices will appear once it finishes.'}</div></div>`);
+  // owned
+  const own=Object.entries(s.owned);
+  if(own.length){h.push(`<h3><span class="st">Step ${++step}</span>Use what you already own<span class="amt">saves ${fmt(sum(own.map(([i,q])=>isFinite(market(i).unit)?market(i).unit*q:0)))}</span></h3>`);
+    own.forEach(([id,q])=>h.push(li('own:'+id,num(q)+'×',name(id),'From your profile',isFinite(market(id).unit)?fmt(market(id).unit*q):'—','value','<span class="badge b-own">OWNED</span>')))}
+  // bazaar
+  const L=Object.values(s.leaves).sort((a,b)=>b.cost-a.cost);
+  const bz=L.filter(l=>l.src==='BZ'),ah=L.filter(l=>l.src==='AH'),coins=L.filter(l=>l.src==='coins'),table=L.filter(l=>l.src==='TABLE');
+  if(bz.length){h.push(`<h3><span class="st">Step ${++step}</span>${S.set.bz==='order'?'Place Bazaar buy orders':'Instant-buy from the Bazaar'}<span class="amt">${fmt(sum(bz.map(l=>l.cost)))}</span></h3>`);
+    h.push(`<p class="lead">${S.set.bz==='order'?'Place these first so they fill while you do everything else. Prices are the top buy order + 0.1.':'Bought straight from sell offers. Large amounts are priced through the order book.'}</p>`);
+    bz.forEach(l=>h.push(li('bz:'+l.id,num(l.qty)+'×',name(l.id),'',fmt(l.cost),fmt(l.cost/l.qty)+' ea','<span class="badge b-bz">BAZAAR</span>')))}
+  if(ah.length){h.push(`<h3><span class="st">Step ${++step}</span>Buy from the Auction House<span class="amt">${fmt(sum(ah.map(l=>l.cost)))}</span></h3><p class="lead">Lowest BIN right now. Search the item name in /ah.</p>`);
+    ah.forEach(l=>h.push(li('ah:'+l.id,num(l.qty)+'×',name(l.id),'',fmt(l.cost),fmt(l.cost/l.qty)+' ea','<span class="badge b-ah">AH</span>')))}
+  if(table.length){h.push(`<h3><span class="st">Step ${++step}</span>Enchanting table<span class="amt">XP only</span></h3><p class="lead">These books don't trade on the Bazaar. Enchant them yourself at an enchanting table (costs XP, not coins).</p>`);
+    table.forEach(l=>h.push(li('tb:'+l.id,num(l.qty)+'×',name(l.id),'','free','','<span class="badge b-own">TABLE</span>')))}
+  if(coins.length){h.push(`<h3><span class="st">Step ${++step}</span>Coin fees<span class="amt">${fmt(sum(coins.map(l=>l.cost)))}</span></h3>`);}
+  // crafts & forge ordered by depth (deepest first)
+  const steps=[...Object.values(s.crafts).map(c=>({...c,k:'craft'})),...Object.values(s.forges).map(c=>({...c,k:'forge'}))].sort((a,b)=>b.depth-a.depth||(a.k==='craft'?-1:1));
+  if(steps.length){
+    const q=1-(+S.set.quick||0)/100;
+    h.push(`<h3><span class="st">Step ${++step}</span>Craft &amp; forge<span class="amt">${s.wall?'~'+fmtTime(s.wall):'instant'}</span></h3><p class="lead">In order from the bottom of the tree up. Crafting is instant (/craft). Forging happens at the Dwarven Mines Forge with ${S.set.slots} slot${S.set.slots>1?'s':''}.</p>`);
+    steps.forEach(c=>{const ins=c.r.inputs.map(([i,n])=>`${num(n*c.crafts)} ${name(i)}`).join(' · ');
+      h.push(li(c.k+':'+c.id,num(c.out)+'×',name(c.id),(c.k==='forge'?`${c.crafts} forge${c.crafts>1?'s':''} × ${fmtTime(c.r.duration*q)} — `:'')+esc(ins),'','',c.k==='forge'?`<span class="badge b-forge">FORGE</span>`:`<span class="badge b-craft">CRAFT</span>`))});
+    const req=[...new Set(steps.map(c=>S.neu[c.id]&&(S.neu[c.id].req||'').replace(/^Requires:\s*/,'')).filter(Boolean))];
+    if(req.length)h.push(`<div class="callout info">🔒 <div>Requirements: ${req.map(esc).join(' · ')}</div></div>`);
+  }
+  const upR=s.roots.filter(r=>r.ups);
+  if(upR.length){h.push(`<h3><span class="st">Step ${++step}</span>Apply upgrades<span class="amt">${fmt(upR.reduce((a,r)=>a+r.upCost,0))}</span></h3><p class="lead">Once each piece is done: unlock its gem slots and add the gems, apply enchant books in an anvil, reforge at the Blacksmith, then add the Recombobulator and potato books.</p>`);
+    upR.forEach(r=>{const det=r.ups.map(c=>`${num(c.qty)} ${name(c.id)}`).join(' · ');h.push(li('up:'+r.id,r.qty+'×',name(r.id)+' upgrades',esc(det),fmt(r.upCost),'','<span class="badge" style="background:var(--goldbg);color:var(--gold)">BUILD</span>'))})}
+  // funding
+  if(b&&b.v<s.total&&S.profile){const short=s.total-b.v;const used=s.owned;const cands=[];
+    for(const[id,q]of Object.entries(S.profile.owned)){const left=q-(used[id]||0);if(left<=0)continue;if(s.leaves[id])continue;const v=sellValue(id);if(!v||v.unit*left<1e4)continue;cands.push({id,q:left,unit:v.unit,src:v.src,tot:v.unit*left})}
+    cands.sort((a,b)=>b.tot-a.tot);let acc=0;const pick=[];
+    for(const c of cands){if(acc>=short)break;const needQ=Math.min(c.q,Math.ceil((short-acc)/c.unit));pick.push({...c,q:needQ,tot:needQ*c.unit});acc+=needQ*c.unit}
+    h.push(`<h3><span class="st">Funding</span>Sell these to cover the gap<span class="amt">need ${fmt(short)}</span></h3><p class="lead">Your most valuable unused items, after Bazaar/AH tax. Check nothing here is gear you still use.</p>`);
+    if(pick.length)pick.forEach(p=>h.push(li('sell:'+p.id,num(p.q)+'×',name(p.id),p.src==='BZ'?'Instant-sell on Bazaar':'List on AH at lowest BIN',fmt(p.tot),fmt(p.unit)+' ea',p.src==='BZ'?'<span class="badge b-bz">SELL</span>':'<span class="badge b-ah">SELL</span>')));
+    if(acc<short)h.push(`<div class="callout warn">Even after selling all of these you'd still be <b>${fmt(short-acc)}</b> short. Try a cheaper strategy, fewer items, or earn more coins first.</div>`);
+  }
+  $('#tab-plan').innerHTML=h.join('');
+  $$('#tab-plan [data-done]').forEach(c=>c.onchange=()=>{S.done[c.dataset.done]=c.checked;ls.set('sbp.done',S.done);c.closest('.li').classList.toggle('done',c.checked)});
+}
+function renderTree(s){
+  let uid=0;
+  const row=(n,path)=>{const id='n'+(uid++);
+    let kidsH=n.children.map((c,i)=>row(c,path+'/'+i)).join('');
+    if(n.ups){const groups={};n.ups.forEach((c,i)=>(groups[c.group]=groups[c.group]||[]).push([c,i]));
+      kidsH+=`<div class="node"><div class="nrow upg"><span style="width:18px"></span>✨ Upgrades<span style="flex:1"></span><span class="c">${fmt(n.upCost)}</span></div><div class="kids">${Object.entries(groups).map(([g,arr])=>`<div class="node"><div class="nrow" style="color:var(--mute);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em"><span style="width:18px"></span>${esc(g)}<span style="flex:1"></span><span class="c">${fmt(arr.reduce((a,[c])=>a+c.cost,0))}</span></div>${arr.map(([c,i])=>row(c,path+'/u'+i)).join('')}</div>`).join('')}</div></div>`}
+    const has=!!kidsH;const col=S.collapsed[path]??(n.depth>=2);
+    const u=n.u;const canBoth=isFinite(u.buy)&&isFinite(u.craft);const ov=S.overrides[n.id];
+    const alt=n.method==='owned'?`<span class="alt">have ${num(n.have)}</span>`:canBoth?`<span class="alt"><span class="p">buy ${fmt(u.buy)} · craft ${fmt(u.craft)} ea</span>
+      ${S.strat==='optimal'?`<button data-ov="${n.id}" data-m="buy" class="${ov==='buy'?'on':''}" title="Always buy">Buy</button><button data-ov="${n.id}" data-m="craft" class="${ov==='craft'?'on':''}" title="Always craft">Craft</button>`:''}</span>`:'';
+    return `<div class="node"><div class="nrow"><button class="tog ${has?(col?'c':''):'leaf'}" data-path="${esc(path)}">▼</button>
+      <span class="q">${num(n.qty)}×</span>${ic(n.id,'sm')}<span class="nm" title="${esc(n.id)}">${esc(name(n.id))}${n.have&&n.need?` <span class="muted" style="font-size:11.5px">(own ${num(n.have)})</span>`:''}</span>${alt}${badge(n)}<span class="c">${n.method==='owned'?'—':fmt(n.cost)}</span>${pinBtn(n.id)}</div>
+      ${has?`<div class="kids ${col?'c':''}">${kidsH}</div>`:''}</div>`};
+  $('#tab-tree').innerHTML=(S.strat!=='optimal'?`<div class="callout info">To force buy or craft on a specific part, switch to the <b>Cheapest mix</b> strategy.</div>`:`<p class="hint" style="margin:0 0 10px">Click <b>Buy</b> or <b>Craft</b> on any part to override the optimizer. Click again to clear.</p>`)+s.roots.map((r,i)=>row(r,'r'+i)).join('');
+  $$('#tab-tree .tog').forEach(b=>b.onclick=()=>{const k=b.closest('.node').querySelector(':scope>.kids');if(!k)return;const c=!k.classList.contains('c');k.classList.toggle('c',c);b.classList.toggle('c',c);S.collapsed[b.dataset.path]=c});
+  $$('#tab-tree [data-ov]').forEach(b=>b.onclick=()=>{const id=b.dataset.ov,m=b.dataset.m;if(S.overrides[id]===m)delete S.overrides[id];else S.overrides[id]=m;ls.set('sbp.ovr',S.overrides);recompute()});
+}
+function renderShop(s){
+  const L=Object.values(s.leaves).filter(l=>l.src!=='TABLE').sort((a,b)=>b.cost-a.cost);
+  if(!L.length){$('#tab-shop').innerHTML='<div class="empty">Nothing to buy. You own everything you need! 🎉</div>';return}
+  const txt=L.map(l=>`${num(l.qty)}x ${name(l.id)}`).join('\n');
+  $('#tab-shop').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted">${L.length} items · ${fmt(s.total)}</span><button class="btn sm" id="copyList">📋 Copy list</button></div>
+  <table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Each</th><th class="num">Total</th><th></th></tr></thead><tbody>
+  ${L.map(l=>`<tr><td><div class="cell">${ic(l.id)}${esc(name(l.id))}</div></td><td>${l.src==='AH'?'<span class="badge b-ah">AH</span>':l.src==='coins'?'<span class="badge b-own">COINS</span>':'<span class="badge b-bz">BAZAAR</span>'}</td><td class="num">${num(l.qty)}</td><td class="num">${fmt(l.cost/l.qty)}</td><td class="num">${fmt(l.cost)}</td><td style="width:30px">${pinBtn(l.id)}</td></tr>`).join('')}
+  </tbody></table>`;
+  $('#copyList').onclick=()=>{navigator.clipboard.writeText(txt).then(()=>toast('Shopping list copied'))};
+}
+function renderTargets(){
+  const t=$('#targets');
+  if(!S.targets.length){t.innerHTML='<div class="empty">No items yet.<br>Search above or tap a preset.</div>';return}
+  t.innerHTML=S.targets.map((x,i)=>`<div class="tgt">${ic(x.id,'sm')}<span class="nm" title="${esc(x.id)}">${esc(name(x.id))}</span>${pinBtn(x.id)}<input type="number" min="1" value="${x.qty}" data-i="${i}"><button class="x" data-rm="${i}" title="Remove">×</button>
+      <div class="tup"><button class="btn" data-upg="${i}">⚙ Upgrades</button><small class="${x.up?'has':''}">${x.up?esc(upSummary(x))||'None selected':'Gems, enchants, reforge, recomb…'}</small></div></div>`).join('')+
+    `<button class="btn ghost sm" id="clearT" style="align-self:flex-end;margin-top:4px">Clear all</button>`;
+  $$('#targets input').forEach(e=>e.onchange=()=>{S.targets[e.dataset.i].qty=Math.max(1,parseInt(e.value)||1);saveT();recompute()});
+  $$('#targets [data-rm]').forEach(e=>e.onclick=()=>{S.targets.splice(e.dataset.rm,1);saveT();recompute()});
+  $$('[data-upg]').forEach(e=>e.onclick=()=>openUp(+e.dataset.upg));
+  $('#clearT').onclick=()=>{S.targets=[];saveT();recompute()};
+}
+function addTarget(id,qty=1){const ex=S.targets.find(t=>t.id===id);if(ex)ex.qty+=qty;else S.targets.push({id,qty});saveT();recompute()}
+
+/* search box */
+function searchPool(){const a=Object.entries(S.names);for(const id in S.bz)if(id.startsWith('ENCHANTMENT_'))a.push([id,name(id)]);return a}
+function searchItems(q,filter){q=q.trim().toLowerCase();if(q.length<2&&!filter)return[];const out=[];
+  for(const[id,n]of searchPool()){if(filter&&!filter(id))continue;if(!q){out.push([S.bz[id]?0:1,id,n]);continue}const l=n.toLowerCase();const sc=l===q?0:l.startsWith(q)?1:l.includes(q)?2:id.toLowerCase().includes(q.replace(/ /g,'_'))?3:9;if(sc<9)out.push([sc+(S.bz[id]?-.5:0),id,n])}
+  return out.sort((a,b)=>a[0]-b[0]||a[2].length-b[2].length).slice(0,12)}
+function bindSearch(inp,box,onPick,filter){let act=0,res=[];
+  const draw=()=>{box.innerHTML=res.map((r,i)=>`<div class="${i===act?'act':''}" data-id="${r[1]}"><span class="cell">${ic(r[1],'sm')}${esc(r[2])}</span><small>${S.bz[r[1]]?'BZ':'AH'} · ${esc(r[1])}</small></div>`).join('');box.classList.toggle('on',res.length>0);
+    $$('#'+box.id+' div').forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(d.dataset.id)})};
+  const pick=id=>{onPick(id);inp.value='';res=[];draw()};
+  inp.oninput=()=>{res=searchItems(inp.value,filter);act=0;draw()};if(filter)inp.onfocus=()=>{res=searchItems(inp.value,filter);act=0;draw()};
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){act=Math.min(act+1,res.length-1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(act-1,0);draw();e.preventDefault()}else if(e.key==='Enter'&&res[act])pick(res[act][1]);else if(e.key==='Escape'){res=[];draw()}};
+  inp.onblur=()=>setTimeout(()=>{box.classList.remove('on')},100);
+}
+
+/* ============================ upgrades modal ============================ */
+let MI=-1,recT=null;
+const unitP=id=>{const m=market(id);return isFinite(m.unit)?m.unit:null};
+const fP=id=>market(id).src==='TABLE'?'ench. table':fmt(unitP(id));
+function openUp(i){MI=i;const t=S.targets[i];if(!t.up)t.up=recommended(t.id);saveT();
+  Promise.all(upgradeList(t).map(x=>S.bz[x[0]]?0:lowestBin(x[0]))).then(()=>{renderModal()});
+  ['GEMSTONE_CHAMBER','JADERALD'].forEach(x=>{if(!S.bz[x])lowestBin(x)});
+  renderModal();$('#modal').classList.add('on');document.body.style.overflow='hidden'}
+function closeUp(){$('#modal').classList.remove('on');document.body.style.overflow='';MI=-1;recompute()}
+function upChanged(){saveT();renderModal();const t=S.targets[MI];
+  Promise.all(upgradeList(t).filter(x=>!S.bz[x[0]]&&!(x[0] in S.ahCache)).map(x=>lowestBin(x[0]))).then(n=>{if(n.length&&MI>=0)renderModal()})}
+function renderModal(){if(MI<0)return;const t=S.targets[MI],u=t.up,m=S.meta[t.id]||{};
+  const list=upgradeList(t);const grp=g=>list.filter(x=>x[2]===g).reduce((a,[id,n])=>a+(unitP(id)||0)*n,0);
+  const tot=list.reduce((a,[id,n])=>a+(unitP(id)||0)*n,0);const unknown=list.filter(([id])=>unitP(id)==null);
+  const slots=(m.g||[]).map(([st,costs],i)=>{const g=u.gems[i]||{on:false,tier:'FLAWLESS'};const gid=gemId(st,g);const col=GCOL[GEMS.includes(st)?st:(g.type||GENERIC[st]?.[0])]||'#888';
+    const unl=costs.length?'Unlock: '+costs.map(([c,n])=>c==='SKYBLOCK_COIN'?fmt(n)+' coins':`${n}× ${name(c)}`).join(', '):'Already unlocked';
+    return `<div class="slot ${g.on?'':'off'}"><input type="checkbox" data-gon="${i}" ${g.on?'checked':''}>
+      <span class="gt" style="background:${col}22;color:${col}">${st}</span>${ic(gid,'sm')}
+      <select class="sel" data-gtier="${i}">${TIERS.map(x=>`<option ${x===(g.tier||'FLAWLESS')?'selected':''} value="${x}">${x[0]+x.slice(1).toLowerCase()}</option>`).join('')}</select>
+      ${GEMS.includes(st)?'':`<select class="sel" data-gtype="${i}">${(GENERIC[st]||GEMS).map(x=>`<option ${x===(g.type||GENERIC[st]?.[0])?'selected':''}>${x}</option>`).join('')}</select>`}
+      <span class="unl">${unl}</span><span class="mono" style="font-size:12.5px">${fmt(unitP(gid))}</span></div>`}).join('');
+  const sugg=enchSugg(t.id).filter(e=>!u.ench.includes(e));
+  $('#modal').innerHTML=`<div class="mbox">
+    <div class="mhead">${ic(t.id,'xl')}<div style="flex:1;min-width:180px"><h3>${esc(name(t.id))}</h3><p>Full build: everything that goes on top of the base item${t.qty>1?` (×${t.qty})`:''}</p></div>
+      <button class="btn sm" data-act="rec">✨ Recommended</button><button class="btn sm" data-act="clear">Clear</button><button class="x" data-act="close" style="font-size:22px">×</button></div>
+    ${m.g?`<div class="msec"><h4>💎 Gemstone slots<span class="tot">${fmt(grp('Gemstones')+grp('Slot unlocks'))}</span></h4>${slots}
+      <div class="mrow" style="margin-top:8px"><span class="muted" style="font-size:12px">Set all to:</span>${TIERS.slice(2).map(x=>`<button class="chip" data-alltier="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div></div>`:''}
+    <div class="msec"><h4>📖 Enchantments<span class="tot">${fmt(grp('Enchantments'))}</span></h4>
+      <div class="search"><input class="in" id="eq" placeholder="Search enchant books, e.g. Protection, Growth, Legion…" autocomplete="off"><div class="sugg" id="esugg"></div></div>
+      <div class="echips">${u.ench.map(e=>`<span class="echip">${ic(e,'sm')}${esc(name(e))}<span class="pr">${fP(e)}</span><button class="x" data-rmench="${e}">×</button></span>`).join('')||'<span class="muted" style="font-size:12.5px">No enchants added</span>'}</div>
+      ${sugg.length?`<div class="qadd"><span class="muted" style="font-size:12px;align-self:center">Quick add:</span>${sugg.map(e=>`<button class="chip" data-addench="${e}">+ ${esc(name(e))} <span class="mono" style="font-size:11px;opacity:.7">${fP(e)}</span></button>`).join('')}</div>`:''}</div>
+    <div class="msec"><h4>🔨 Reforge<span class="tot">${fmt(grp('Reforge'))}</span></h4>
+      <div class="mrow">${u.reforge?`<span class="echip">${ic(u.reforge,'sm')}${esc(name(u.reforge))}<span class="pr">${fmt(unitP(u.reforge))}</span><button class="x" data-act="rmref">×</button></span>`:''}
+        <div class="search" style="flex:1;min-width:200px"><input class="in" id="rq" placeholder="${u.reforge?'Change reforge stone…':'Search reforge stones…'}" autocomplete="off"><div class="sugg" id="rsugg"></div></div>
+        <input class="in mono" id="refCost" style="width:150px" placeholder="Apply cost" value="${u.refCost?fmt(u.refCost):''}" title="Blacksmith fee to apply the stone"></div>
+      <div class="hint">Applying a stone costs coins at the Blacksmith, depending on rarity. Enter the fee if you know it.</div></div>
+    <div class="msec"><h4>⬆️ Boosts<span class="tot">${fmt(grp('Recombobulator')+grp('Potato books'))}</span></h4>
+      <label class="tgl">${ic('RECOMBOBULATOR_3000','lg')}<span class="nm">Recombobulator 3000<small>+1 rarity · ${fmt(unitP('RECOMBOBULATOR_3000'))}</small></span><label class="switch" style="margin:0"><input type="checkbox" data-act="recomb" ${u.recomb?'checked':''}><span class="sw"></span></label></label>
+      <div class="tgl">${ic('HOT_POTATO_BOOK','lg')}<span class="nm">Hot Potato Books<small>${fmt(unitP('HOT_POTATO_BOOK'))} each · max 10</small></span><input type="range" min="0" max="10" value="${u.hpb||0}" data-rng="hpb"><span class="val">${u.hpb||0}</span></div>
+      <div class="tgl">${ic('FUMING_POTATO_BOOK','lg')}<span class="nm">Fuming Potato Books<small>${fmt(unitP('FUMING_POTATO_BOOK'))} each · needs 10 Hot Potato first</small></span><input type="range" min="0" max="5" value="${u.fpb||0}" data-rng="fpb" ${u.hpb<10?'disabled':''}><span class="val">${u.fpb||0}</span></div></div>
+    <div class="msec" style="border:0"><h4>➕ Anything else<span class="tot">${fmt(grp('Extra'))}</span></h4>
+      <div class="search"><input class="in" id="xq" placeholder="Any item, e.g. Art of War, Gemstone Gauntlet, essence…" autocomplete="off"><div class="sugg" id="xsugg"></div></div>
+      <div class="echips">${(u.extra||[]).map(([x,n],k)=>`<span class="echip">${ic(x,'sm')}${esc(name(x))}<input type="number" min="1" value="${n}" data-xq="${k}" style="width:56px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:2px 4px;text-align:center"><span class="pr">${fmt((unitP(x)||0)*n)}</span><button class="x" data-rmx="${k}">×</button></span>`).join('')}</div></div>
+    <div class="mfoot"><div><span class="muted" style="font-size:12px">Upgrades per item</span><div class="big">${fmt(tot)}</div></div>
+      ${unknown.length?`<span class="muted" style="font-size:12px">${unknown.length} item(s) not priced yet</span>`:''}
+      <span style="flex:1"></span>${S.targets.length>1?'<button class="btn" data-act="copy">Copy to all targets</button>':''}<button class="btn primary" data-act="close">Done</button></div></div>`;
+  bindSearch($('#eq'),$('#esugg'),id=>{if(!u.ench.includes(id)){u.ench=u.ench.filter(e=>e.replace(/_\d+$/,'')!==id.replace(/_\d+$/,''));u.ench.push(id)}upChanged()},id=>id.startsWith('ENCHANTMENT_'));
+  bindSearch($('#rq'),$('#rsugg'),id=>{u.reforge=id;upChanged()},id=>(S.meta[id]||{}).c==='REFORGE_STONE');
+  bindSearch($('#xq'),$('#xsugg'),id=>{(u.extra=u.extra||[]).push([id,1]);upChanged()});
+  $('#refCost').onchange=e=>{u.refCost=parseCoins(e.target.value)||0;upChanged()};
+}
+document.addEventListener('DOMContentLoaded',()=>{});
+function modalEvents(){const M=$('#modal');
+  M.addEventListener('click',e=>{if(e.target===M)return closeUp();const t=S.targets[MI];if(!t)return;const u=t.up;const d=e.target.closest('[data-act],[data-alltier],[data-addench],[data-rmench],[data-rmx]');if(!d)return;
+    const a=d.dataset.act;
+    if(a==='close')return closeUp();
+    if(a==='rec'){t.up=recommended(t.id);toast('Applied recommended build')}
+    else if(a==='clear')t.up={gems:{},ench:[],reforge:'',refCost:0,recomb:false,hpb:0,fpb:0,extra:[]};
+    else if(a==='rmref')u.reforge='';
+    else if(a==='recomb')return;
+    else if(a==='copy'){S.targets.forEach((x,k)=>{if(k===MI)return;const src=JSON.parse(JSON.stringify(u));const m2=S.meta[x.id]||{};
+        if(!(m2.g&&(S.meta[t.id]||{}).g&&m2.g.length===(S.meta[t.id]||{}).g.length)){const rec=recommended(x.id);src.gems=rec.gems;Object.values(src.gems).forEach(g=>{const any=Object.values(u.gems)[0];if(any)g.tier=any.tier})}
+        x.up=src});toast('Copied to all targets')}
+    else if(d.dataset.alltier){(S.meta[t.id].g||[]).forEach((_,i)=>{u.gems[i]=Object.assign(u.gems[i]||{},{on:true,tier:d.dataset.alltier})})}
+    else if(d.dataset.addench)u.ench.push(d.dataset.addench);
+    else if(d.dataset.rmench)u.ench=u.ench.filter(x=>x!==d.dataset.rmench);
+    else if(d.dataset.rmx!=null)u.extra.splice(+d.dataset.rmx,1);
+    upChanged()});
+  M.addEventListener('change',e=>{const t=S.targets[MI];if(!t)return;const u=t.up,el=e.target,d=el.dataset;
+    if(d.gon!=null)(u.gems[d.gon]=u.gems[d.gon]||{tier:'FLAWLESS'}).on=el.checked;
+    else if(d.gtier!=null)(u.gems[d.gtier]=u.gems[d.gtier]||{on:true}).tier=el.value;
+    else if(d.gtype!=null)(u.gems[d.gtype]=u.gems[d.gtype]||{on:true,tier:'FLAWLESS'}).type=el.value;
+    else if(d.act==='recomb')u.recomb=el.checked;
+    else if(d.rng){u[d.rng]=+el.value;if(u.hpb<10)u.fpb=0}
+    else if(d.xq!=null)u.extra[+d.xq][1]=Math.max(1,+el.value||1);
+    else return;upChanged()});
+  M.addEventListener('input',e=>{const d=e.target.dataset;if(d.rng){const v=e.target.nextElementSibling;if(v)v.textContent=e.target.value}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MI>=0)closeUp()});
+}
+
+/* ============================ profile ============================ */
+async function loadProfile(){
+  const ign=$('#ign').value.trim(),key=$('#apikey').value.trim();
+  if(!ign||!key){toast('Enter your username and API key');return}
+  ls.set('sbp.ign',ign);ls.set('sbp.key',key);
+  const btn=$('#loadProf');btn.disabled=true;btn.textContent='Loading…';
+  try{
+    const pj=await getJSON('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(ign));
+    const uuid=pj.data.player.raw_id,uname=pj.data.player.username;
+    const j=await getJSON(API+'/skyblock/profiles?uuid='+uuid,{headers:{'API-Key':key}});
+    if(!j.profiles||!j.profiles.length)throw new Error('No SkyBlock profiles found');
+    S._profiles={uuid,uname,list:j.profiles};
+    const sel=ls.get('sbp.profId',null);const p=j.profiles.find(p=>p.profile_id===sel)||j.profiles.find(p=>p.selected)||j.profiles[0];
+    await useProfile(p.profile_id);
+  }catch(e){toast('Profile error: '+e.message);console.error(e)}
+  btn.disabled=false;btn.textContent='Load profile';
+}
+async function useProfile(pid){
+  const {uuid,uname,list}=S._profiles;const p=list.find(x=>x.profile_id===pid);ls.set('sbp.profId',pid);
+  const m=p.members[uuid]||{};const inv=m.inventory||{};const owned={},where={};
+  const add=(id,n,src)=>{if(!id)return;owned[id]=(owned[id]||0)+n;(where[id]=where[id]||new Set()).add(src)};
+  const blobs=[['inv_contents','Inventory'],['ender_chest_contents','Ender chest'],['personal_vault_contents','Vault'],['wardrobe_contents','Wardrobe'],['equipment_contents','Equipment'],['inv_armor','Armor']];
+  for(const[k,label]of blobs)if(inv[k]&&inv[k].data)for(const e of await nbtItems(inv[k].data))add(itemId(e),e.Count||1,label);
+  for(const b of Object.values(inv.backpack_contents||{}))if(b&&b.data)for(const e of await nbtItems(b.data))add(itemId(e),e.Count||1,'Backpack');
+  for(const[bk,b]of Object.entries(inv.bag_contents||{}))if(b&&b.data)for(const e of await nbtItems(b.data))add(itemId(e),e.Count||1,'Bags');
+  for(const[id,n]of Object.entries(inv.sacks_counts||{}))if(n>0)add(id,n,'Sacks');
+  delete owned.undefined;
+  const purse=(m.currencies&&m.currencies.coin_purse)||m.coin_purse||0;const bank=(p.banking&&p.banking.balance)||0;
+  const apiOff=!inv.inv_contents;
+  S.profile={uuid,uname,pid,cute:p.cute_name,owned,where,purse,bank,apiOff,bankOff:!p.banking};
+  if(S.ah)for(const id of Object.keys(owned))if(!S.bz[id])await lowestBin(id);
+  $('#profDot').style.display='';renderProfile();recompute();toast(`Loaded ${uname} on ${p.cute_name}`);
+}
+function renderProfile(){
+  const P=S.profile;if(!P)return;
+  $('#profSel').innerHTML=S._profiles.list.length>1?`<label class="f">Profile</label><select class="in" id="pSel">${S._profiles.list.map(x=>`<option value="${x.profile_id}" ${x.profile_id===P.pid?'selected':''}>${esc(x.cute_name)}${x.selected?' (active)':''}${x.game_mode?' · '+x.game_mode:''}</option>`).join('')}</select>`:'';
+  if($('#pSel'))$('#pSel').onchange=e=>useProfile(e.target.value);
+  const rows=Object.entries(P.owned).map(([id,q])=>{const v=sellValue(id);return{id,q,unit:v?v.unit:null,src:v&&v.src,tot:v?v.unit*q:0}}).sort((a,b)=>b.tot-a.tot);
+  const netItems=rows.reduce((a,r)=>a+r.tot,0);
+  $('#profBody').innerHTML=`<div class="card"><div class="row" style="gap:14px"><img class="avatar" src="https://mc-heads.net/avatar/${P.uuid}/88" alt=""><div><div style="font-size:18px;font-weight:800">${esc(P.uname)}</div><div class="muted">Profile: ${esc(P.cute)}</div></div>
+    <button class="btn sm" style="margin-left:auto" id="profRe">↻ Reload</button></div>
+    ${P.apiOff?'<div class="callout warn" style="margin-top:14px">⚠️ <div>Your <b>Inventory API is off</b>, so only sacks and coins can be read. See the steps on the left to turn it on.</div></div>':''}
+    ${P.bankOff?'<div class="callout info" style="margin-top:14px">🏦 <div>Banking API is off, so your bank balance shows as 0.</div></div>':''}
+    <div class="stats"><div class="stat"><span>Purse</span><b>${fmt(P.purse)}</b></div><div class="stat"><span>Bank</span><b>${fmt(P.bank)}</b></div><div class="stat"><span>Sellable item value</span><b>${fmt(netItems)}</b></div></div>
+    <input class="in" id="invQ" placeholder="Filter items…" style="margin-bottom:10px">
+    <table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Sell each</th><th class="num">Value</th><th></th></tr></thead><tbody id="invT"></tbody></table></div>`;
+  const draw=f=>{$('#invT').innerHTML=rows.filter(r=>!f||name(r.id).toLowerCase().includes(f)).slice(0,300).map(r=>`<tr><td><div class="cell">${ic(r.id)}${esc(name(r.id))}</div></td><td class="muted" style="font-size:12px">${[...P.where[r.id]].join(', ')}</td><td class="num">${num(r.q)}</td><td class="num">${r.unit?fmt(r.unit)+` <span class="badge ${r.src==='AH'?'b-ah':'b-bz'}">${r.src}</span>`:'<span class="muted">—</span>'}</td><td class="num">${r.tot?fmt(r.tot):'—'}</td><td style="width:30px">${pinBtn(r.id)}</td></tr>`).join('')||'<tr><td colspan=6 class="muted" style="text-align:center;padding:20px">No items</td></tr>'};
+  draw('');$('#invQ').oninput=e=>draw(e.target.value.toLowerCase());$('#profRe').onclick=loadProfile;
+  $('#ownHint').innerHTML=`Using items from <b>${esc(P.uname)}</b> (${esc(P.cute)}).`;
+}
+
+/* ============================ pins / watch ============================ */
+function priceOf(id){const p=S.bz[id];
+  if(p)return{src:'BZ',buy:p.buy_summary[0]?p.buy_summary[0].pricePerUnit:p.quick_status.buyPrice,sell:p.sell_summary[0]?p.sell_summary[0].pricePerUnit:p.quick_status.sellPrice,vol:p.quick_status.buyMovingWeek};
+  return{src:'AH',buy:S.ahCache[id]??null,sell:null,vol:null}}
+const savePins=()=>ls.set('sbp.pins',S.pins);
+async function togglePin(id){
+  if(isPinned(id)){S.pins=S.pins.filter(p=>p.id!==id);toast('Unpinned '+name(id))}
+  else{if(!S.bz[id])await lowestBin(id);S.pins.push({id,t:Date.now(),p0:priceOf(id).buy});toast('📌 Pinned '+name(id));recordOne(id)}
+  savePins();renderDock(id);renderWatch();
+  $$('[data-pin]').forEach(b=>{if(!b.classList.contains('rm')){const on=isPinned(b.dataset.pin);b.classList.toggle('on',on);b.title=on?'Unpin':'Pin to track'}});
+}
+function recordOne(id){const t=Date.now(),pr=priceOf(id);if(pr.buy==null)return;const h=S.hist[id]||(S.hist[id]=[]);
+  if(h.length&&t-h[h.length-1][0]<15000)return;h.push([t,pr.buy,pr.sell]);if(h.length>500)h.splice(0,h.length-500)}
+function recordWatch(kind){for(const p of S.pins){if(kind==='bz'&&!S.bz[p.id])continue;if(kind==='ah'&&S.bz[p.id])continue;recordOne(p.id);if(p.p0==null)p.p0=priceOf(p.id).buy}
+  ls.set('sbp.hist',S.hist);savePins();renderWatch();renderDock()}
+function spark(h,W=120,H=30){if(!h||h.length<2)return'<span class="muted" style="font-size:11.5px">collecting history…</span>';const v=h.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v);
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-2-(mx===mn?.5:(y-mn)/(mx-mn))*(H-4)).toFixed(1)}`).join(' ');const up=v[v.length-1]>=v[0];
+  return `<svg class="spark" width="${W}" height="${H}"><polyline points="${pts}" fill="none" stroke="${up?'var(--green)':'var(--red)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+const chg=p=>{const b=priceOf(p.id).buy;return p.p0&&b!=null?(b-p.p0)/p.p0*100:null};
+const chgHtml=c=>c==null?'<span class="muted">—</span>':`<span class="${c>0?'up':c<0?'dn':'muted'}">${c>0?'▲':c<0?'▼':''}${Math.abs(c).toFixed(1)}%</span>`;
+function renderDock(flash){const d=$('#dock');
+  if(!S.pins.length){d.style.display='none';document.body.style.paddingBottom='';return}
+  d.style.display='flex';document.body.style.paddingBottom='96px';
+  d.innerHTML='<span class="lbl">📌 Pinned</span>'+S.pins.map(p=>{const pr=priceOf(p.id);return `<div class="dchip ${flash===p.id?'flash':''}" data-tip="${esc(p.id)}">${ic(p.id,'lg')}<div class="pv"><b>${fmt(pr.buy)}</b><span class="ch">${chgHtml(chg(p))}</span></div><button class="rm" data-pin="${esc(p.id)}" title="Unpin">×</button></div>`}).join('');
+  $$('#dock .dchip').forEach(c=>{c.onmouseenter=()=>showTip(c,c.dataset.tip);c.onmouseleave=hideTip});
+}
+function showTip(el,id){const p=S.pins.find(x=>x.id===id);if(!p)return;const pr=priceOf(id),c=chg(p),h=S.hist[id];
+  const mg=pr.buy&&pr.sell?(pr.buy*0.9875-pr.sell)/pr.sell*100:null;
+  const t=$('#tip');t.innerHTML=`<div class="h">${ic(id,'lg')}<div><b>${esc(name(id))}</b><small>${pr.src==='BZ'?'Bazaar':'Auction House · lowest BIN'}</small></div></div>
+    ${pr.src==='BZ'?`<div class="kv">Instant buy<b>${fmt(pr.buy)}</b></div><div class="kv">Top buy order<b>${fmt(pr.sell)}</b></div><div class="kv">Flip margin<b>${mg!=null?mg.toFixed(1)+'%':'—'}</b></div><div class="kv">Weekly volume<b>${fmt(pr.vol)}</b></div>`
+      :`<div class="kv">Lowest BIN<b>${fmt(pr.buy)}</b></div>`}
+    <div class="kv">Since pinned <span class="muted" style="font-size:11px">(${ago(p.t)})</span><b>${chgHtml(c)}</b></div>
+    <div class="sp">${spark(h,212,34)}</div>`;
+  t.classList.add('on');const r=el.getBoundingClientRect(),tw=240,th=t.offsetHeight;
+  t.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+'px';t.style.top=(r.top-th-10)+'px'}
+function hideTip(){$('#tip').classList.remove('on')}
+function renderWatch(){
+  const b=$('#watchBody');if(!S.pins.length){b.innerHTML='<div class="empty">Nothing pinned yet. Click 📌 on any item in the planner, or search above. Try <b>Divan Fragment</b>.</div>';return}
+  b.innerHTML=`<table><thead><tr><th>Item</th><th class="num">Buy</th><th class="num">Sell</th><th class="num">Margin</th><th class="num">Since pinned</th><th>Trend</th><th class="num">Weekly vol.</th><th></th></tr></thead><tbody>${S.pins.map(p=>{const id=p.id;
+    const pr=priceOf(id);const mg=pr.buy&&pr.sell?(pr.buy*0.9875-pr.sell)/pr.sell*100:null;
+    return `<tr><td><div class="cell">${ic(id,'lg')}<div><b>${esc(name(id))}</b><br><span class="muted" style="font-size:11px">${pr.src==='BZ'?'Bazaar':'AH lowest BIN'}</span></div></div></td><td class="num">${fmt(pr.buy)}</td><td class="num">${pr.sell!=null?fmt(pr.sell):'—'}</td><td class="num">${mg!=null?mg.toFixed(1)+'%':'—'}</td>
+      <td class="num">${chgHtml(chg(p))}</td><td>${spark(S.hist[id])}</td><td class="num">${pr.vol!=null?fmt(pr.vol):'—'}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm ghost" data-plan="${id}" title="Add to planner">+ Plan</button><button class="x" data-pin="${id}" title="Unpin">×</button></td></tr>`}).join('')}</tbody></table>
+    <p class="hint">Buy = lowest sell offer (instant buy). Sell = highest buy order. Margin = flip profit after 1.25% Bazaar tax.</p>`;
+  $$('#watchBody [data-plan]').forEach(e=>e.onclick=()=>{addTarget(e.dataset.plan);go('plan');toast('Added to planner')});
+}
+async function addWatch(id){if(!isPinned(id))await togglePin(id)}
+
+/* ============================ wiring ============================ */
+function go(p){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+p));window.scrollTo({top:0})}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.addEventListener('click',e=>{const pb=e.target.closest('[data-pin]');if(pb){e.preventDefault();e.stopPropagation();hideTip();togglePin(pb.dataset.pin);return}const g=e.target.closest('[data-goto]');if(g){e.preventDefault();go(g.dataset.goto)}});
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-pr="${i}">${esc(p.label)}</button>`).join('');
+$$('[data-pr]').forEach(b=>b.onclick=()=>{const P=PRESETS[b.dataset.pr];S.targets=P.items.map(([id,qty])=>P.full?{id,qty,up:recommended(id)}:{id,qty});saveT();recompute();if(P.full)toast('Recommended upgrades added. Click ⚙ Upgrades to adjust.')});
+$('#heroDivan').onclick=()=>$('[data-pr="0"]').click();
+$$('#subtabs button').forEach(b=>b.onclick=()=>{$$('#subtabs button').forEach(x=>x.classList.toggle('on',x===b));['plan','tree','shop'].forEach(t=>$('#tab-'+t).style.display=t===b.dataset.t?'':'none')});
+const bzHints={order:'Cheaper, but you wait for orders to fill.',instant:'Pricier, but you get the items right now.'};
+function syncSettings(){$$('#bzMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.set.bz));$('#bzHint').textContent=bzHints[S.set.bz];
+  $('#budget').value=S.set.budget||'';$('#slots').value=S.set.slots;$('#quick').value=S.set.quick;$('#useOwned').checked=S.set.useOwned;$('#noCompact').checked=S.set.noCompact}
+$$('#bzMode button').forEach(b=>b.onclick=()=>{S.set.bz=b.dataset.v;saveSet();syncSettings();recompute()});
+$('#budget').onchange=e=>{S.set.budget=e.target.value;saveSet();recompute()};
+$('#slots').onchange=e=>{S.set.slots=Math.min(7,Math.max(1,+e.target.value||1));saveSet();recompute()};
+$('#quick').onchange=e=>{S.set.quick=Math.min(30,Math.max(0,+e.target.value||0));saveSet();recompute()};
+$('#useOwned').onchange=e=>{S.set.useOwned=e.target.checked;saveSet();recompute()};
+$('#noCompact').onchange=e=>{S.set.noCompact=e.target.checked;saveSet();recompute()};
+$('#loadProf').onclick=loadProfile;$('#ign').value=ls.get('sbp.ign','');$('#apikey').value=ls.get('sbp.key','');
+$('#refreshBtn').onclick=async()=>{await loadBazaar();recompute();loadAH().then(async()=>{for(const p of S.pins)if(!S.bz[p.id])await lowestBin(p.id);recordWatch('ah');recompute()})};
+let autoT=null;$('#auto').onchange=e=>{clearInterval(autoT);if(e.target.checked){autoT=setInterval(async()=>{await loadBazaar();recompute()},60000);toast('Auto-refresh on')}};
+setInterval(()=>{if(S.bzTime)setPill('#pBz','ok','Bazaar · '+ago(S.bzTime))},15000);
+
+(async function init(){
+  modalEvents();syncSettings();renderTargets();renderWatch();renderDock();
+  $('#heroIcons').innerHTML=['DIVAN_HELMET','DIVAN_CHESTPLATE','DIVAN_LEGGINGS','DIVAN_BOOTS'].map(i=>ic(i,'xl')).join('');
+  bindSearch($('#q'),$('#sugg'),id=>addTarget(id));
+  bindSearch($('#wq'),$('#wsugg'),id=>addWatch(id));
+  await Promise.all([loadNames(),loadBazaar()]);
+  renderTargets();recompute();renderWatch();
+  loadAH().then(async()=>{await recompute();for(const p of S.pins)if(!S.bz[p.id])await lowestBin(p.id);recordWatch('ah');if(S.profile)renderProfile()});
+  if(ls.get('sbp.ign','')&&ls.get('sbp.key',''))loadProfile();
+})();
+</script>
+</body>
+</html>
