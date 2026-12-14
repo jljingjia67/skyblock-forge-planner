@@ -184,6 +184,10 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
 .switch input:checked+.sw::after{left:17px}
 .switch.dis{opacity:.45;cursor:default}
 .mono{font-family:var(--mono)}
+.upbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:12.5px}
+.qup.busy .ico{display:inline-block;animation:sp .7s linear infinite}
+.qup.busy{pointer-events:none;opacity:.8}
+.strat .v.bump{animation:bump .6s}@keyframes bump{30%{color:var(--gold2);transform:scale(1.04)}}
 .ic{width:24px;height:24px;image-rendering:pixelated;object-fit:contain;flex:0 0 auto;border-radius:6px;background:rgba(255,255,255,.035);padding:2px}
 .ic.lg{width:34px;height:34px;border-radius:8px}.ic.xl{width:56px;height:56px;border-radius:12px;padding:6px;background:var(--panel2);border:1px solid var(--line2)}
 .ic.sm{width:20px;height:20px;padding:1px}
@@ -258,7 +262,7 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
     <div class="status">
       <span class="pill" id="pBz"><i></i>Bazaar</span>
       <span class="pill" id="pAh"><i></i>Auction House</span>
-      <button class="btn sm" id="refreshBtn" title="Refresh prices">↻ Refresh</button>
+      <button class="btn sm primary qup" id="refreshBtn" title="Update prices now (R)"><span class="ico">⚡</span> Update prices</button>
     </div>
   </div>
 </header>
@@ -307,6 +311,7 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
         <button class="btn primary" id="heroDivan">Try: Full Divan's Armor</button>
       </div>
       <div id="resBody" style="display:none">
+        <div class="upbar"><span class="muted" id="upAge">Prices live</span><button class="btn sm qup" id="refreshBtn2" title="Update prices now (R)"><span class="ico">⚡</span> Update now</button></div>
         <div class="strats" id="strats"></div>
         <div class="sumbar" id="sumbar"></div>
         <div class="card">
@@ -450,7 +455,7 @@ async function loadNames(){
 }
 async function loadBazaar(){
   setPill('#pBz','load','Bazaar');
-  try{const j=await getJSON(API+'/skyblock/bazaar');S.bz=j.products;S.bzTime=j.lastUpdated||Date.now();setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));recordWatch('bz')}
+  try{const j=await getJSON(API+'/skyblock/bazaar');S.bz=j.products;S.bzTime=j.lastUpdated||Date.now();setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));const ua=$('#upAge');if(ua)ua.textContent='Bazaar prices from '+ago(S.bzTime)+' · press R to update';recordWatch('bz')}
   catch(e){setPill('#pBz','err','Bazaar failed');console.error(e)}
 }
 async function loadAH(){
@@ -937,9 +942,20 @@ $('#quick').onchange=e=>{S.set.quick=Math.min(30,Math.max(0,+e.target.value||0))
 $('#useOwned').onchange=e=>{S.set.useOwned=e.target.checked;saveSet();recompute()};
 $('#noCompact').onchange=e=>{S.set.noCompact=e.target.checked;saveSet();recompute()};
 $('#loadProf').onclick=loadProfile;$('#ign').value=ls.get('sbp.ign','');$('#apikey').value=ls.get('sbp.key','');
-$('#refreshBtn').onclick=async()=>{await loadBazaar();recompute();loadAH().then(async()=>{for(const p of S.pins)if(!S.bz[p.id])await lowestBin(p.id);recordWatch('ah');recompute()})};
+let upBusy=false,ahBusy=false;
+async function quickUpdate(){if(upBusy)return;upBusy=true;$$('.qup').forEach(b=>b.classList.add('busy'));
+  const before=lastSolve&&lastSolve[S.strat]?lastSolve[S.strat].total:null;
+  await loadBazaar();await recompute();
+  const after=lastSolve&&lastSolve[S.strat]?lastSolve[S.strat].total:null;
+  $$('.qup').forEach(b=>b.classList.remove('busy'));upBusy=false;
+  $$('#strats .v').forEach(v=>v.classList.add('bump'));
+  const d=before!=null&&after!=null?after-before:0;
+  toast(S.targets.length&&Math.abs(d)>=1?`⚡ Prices updated · plan ${d>0?'up':'down'} ${fmt(Math.abs(d))}`:'⚡ Prices updated');
+  if(!ahBusy){ahBusy=true;loadAH().then(async()=>{for(const p of S.pins)if(!S.bz[p.id])await lowestBin(p.id);recordWatch('ah');await recompute();ahBusy=false})}}
+$('#refreshBtn').onclick=quickUpdate;$('#refreshBtn2').onclick=quickUpdate;
+document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&MI<0)quickUpdate()});
 let autoT=null;$('#auto').onchange=e=>{clearInterval(autoT);if(e.target.checked){autoT=setInterval(async()=>{await loadBazaar();recompute()},60000);toast('Auto-refresh on')}};
-setInterval(()=>{if(S.bzTime)setPill('#pBz','ok','Bazaar · '+ago(S.bzTime))},15000);
+setInterval(()=>{if(S.bzTime){setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));$('#upAge').textContent='Bazaar prices from '+ago(S.bzTime)+' · press R to update'}},5000);
 
 (async function init(){
   modalEvents();syncSettings();renderTargets();renderWatch();renderDock();
