@@ -240,6 +240,27 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
 .tgl .val{font-family:var(--mono);font-weight:700;color:var(--gold2);min-width:26px;text-align:right}
 .mfoot{display:flex;align-items:center;gap:10px;padding:14px 20px;position:sticky;bottom:0;background:var(--panel);border-radius:0 0 20px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .mfoot .big{font-size:20px;font-weight:800;font-family:var(--mono)}
+.uptab .mbox{width:100%;background:none;border:0;box-shadow:none;animation:none;border-radius:0}
+.uptab .mhead,.uptab .msec{padding-left:2px;padding-right:2px}
+.uptab .mfoot{border-radius:12px;margin-top:8px;padding:12px 14px}
+.who{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.who img{width:36px;height:36px;border-radius:8px;image-rendering:pixelated}
+.who .nm{flex:1;font-weight:700}
+.ownrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line)}
+.ownrow:last-child{border-bottom:0}
+.ownrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ownrow .need{font-size:11.5px;color:var(--dim);font-family:var(--mono);white-space:nowrap}
+.ownrow input{width:96px;text-align:right;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:12.5px;color:inherit}
+.ownrow input.has{border-color:var(--green);color:var(--green)}
+.ownrow .mx{font-size:11px;padding:3px 7px}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+details summary::before{content:'▸ ';color:var(--mute)}details[open] summary::before{content:'▾ '}
+.upick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.upick button{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);cursor:pointer;font-size:12.5px;color:var(--txt,inherit)}
+.upick button.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--bg));color:var(--gold2)}
+.upick button small{font-family:var(--mono);color:var(--mute);font-size:11px}
+.upempty{text-align:center;padding:26px 10px}.upempty p{color:var(--mute);margin:8px 0 16px}
+.btn.upbtn{border-color:color-mix(in srgb,var(--gold) 55%,var(--line2));color:var(--gold2)}
 .nrow.upg{color:var(--gold2);font-weight:700;font-size:12.5px}
 #tip{position:fixed;z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;width:240px;box-shadow:0 20px 50px rgba(0,0,0,.6);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;font-size:12.5px}
 #tip.on{opacity:1;transform:none}
@@ -293,7 +314,7 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
         <label class="f">Budget (coins)</label>
         <input class="in mono" id="budget" placeholder="e.g. 200m (blank = use profile coins)">
         <label class="switch" id="ownSw"><input type="checkbox" id="useOwned" checked><span class="sw"></span><span>Use items from my profile</span></label>
-        <div class="hint" id="ownHint">Load your profile in <a href="#" data-goto="profile">My Profile</a> to subtract what you already own.</div>
+        <div class="hint" id="ownHint">Add what you already own in <a href="#" data-goto="profile">My Profile</a> (no key needed).</div>
         <label class="switch"><input type="checkbox" id="noCompact"><span class="sw"></span><span>Skip gemstone compacting</span></label>
         <div class="hint">Buy gems at Fine tier or above, instead of crafting them up from millions of Rough gems.</div>
         <div class="row" style="margin-top:12px;gap:10px">
@@ -319,10 +340,12 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
             <button data-t="plan" class="on">📋 Step-by-step plan</button>
             <button data-t="tree">🌳 Recipe tree</button>
             <button data-t="shop">🛒 Shopping list</button>
+            <button data-t="ups">✨ Upgrades</button>
           </div>
           <div id="tab-plan" class="plan"></div>
           <div id="tab-tree" class="tree" style="display:none"></div>
           <div id="tab-shop" style="display:none"></div>
+          <div id="tab-ups" class="uptab" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -334,27 +357,32 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabu
   <div class="grid">
     <div class="sticky">
       <div class="card">
-        <h2>🔗 Connect your profile</h2>
-        <p class="sub">Reads your inventory, ender chest, backpacks, sacks, vault, purse and bank.</p>
+        <h2>👤 Your account</h2>
+        <p class="sub">No API key needed. Type your username, then fill in what you own on the right.</p>
         <label class="f">Minecraft username</label>
-        <input class="in" id="ign" placeholder="Your IGN">
-        <label class="f">Hypixel API key</label>
-        <input class="in mono" id="apikey" type="password" placeholder="xxxxxxxx-xxxx-…">
-        <div class="hint">Stored only in this browser. Get a free key at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a>.</div>
-        <button class="btn primary" id="loadProf" style="width:100%;justify-content:center;margin-top:14px">Load profile</button>
-        <div id="profSel" style="margin-top:12px"></div>
+        <div class="row" style="gap:8px"><input class="in" id="ign" placeholder="Your IGN" style="flex:1"><button class="btn primary" id="lookIgn">Look up</button></div>
+        <div id="whoBox"></div>
+        <label class="f">Coins (purse + bank)</label>
+        <input class="in mono" id="manCoins" placeholder="e.g. 250m">
+        <div class="hint">Used as your budget when the Planner's budget box is empty.</div>
       </div>
       <div class="card">
-        <h2>❓ Missing items?</h2>
-        <ol class="steps">
-          <li>In SkyBlock open <b>SkyBlock Menu → Settings → API Settings</b>.</li>
-          <li>Turn on <b>Inventory, Banking, Sacks, Vault</b> API.</li>
-          <li>Wait a few minutes, then reload here.</li>
-        </ol>
+        <details id="apiBox">
+          <summary><b>⚡ Auto-import everything</b> <span class="muted">(optional, needs a key)</span></summary>
+          <p class="sub" style="margin-top:10px">Reads your inventory, ender chest, backpacks, sacks, vault, purse and bank automatically. Hypixel only gives out this data with an API key; SkyCrypt and NEU don't let other sites read it.</p>
+          <label class="f">Hypixel API key</label>
+          <input class="in mono" id="apikey" type="password" placeholder="xxxxxxxx-xxxx-…">
+          <div class="hint">Stored only in this browser. Free at <a href="https://developer.hypixel.net/" target="_blank" rel="noopener">developer.hypixel.net</a> (expires every 3 days).</div>
+          <button class="btn" id="loadProf" style="width:100%;justify-content:center;margin-top:12px">Import with key</button>
+          <div id="profSel" style="margin-top:12px"></div>
+          <ol class="steps" style="margin-top:12px">
+            <li>Missing items? In SkyBlock open <b>SkyBlock Menu → Settings → API Settings</b>.</li>
+            <li>Turn on <b>Inventory, Banking, Sacks, Vault</b> API, wait a few minutes, then import again.</li>
+          </ol>
+        </details>
       </div>
     </div>
     <div id="profBody">
-      <div class="card hero"><div class="big">👤</div><h3>No profile loaded</h3><p>Connect your account and the planner will use the materials you already have, check your coins against the plan, and tell you what to sell if you're short.</p></div>
     </div>
   </div>
 </section>
@@ -613,6 +641,7 @@ async function recompute(){
   await prefetch([...S.targets.map(t=>t.id),...S.targets.flatMap(t=>upgradeList(t).map(x=>x[0]))]);if(my!==computing)return;
   const all={buy:solve('buy'),optimal:solve('optimal'),craft:solve('craft')};all.compactSave=S.set.noCompact?all.optimal.total-solve('optimal',false).total:0;lastSolve=all;
   renderStrats(all);renderResult(all[S.strat]);
+  if(upTabOn()&&!$('#tab-ups').contains(document.activeElement))renderUpTab();
 }
 function budgetVal(){const b=parseCoins(S.set.budget);if(b!=null)return{v:b,src:'budget'};if(S.profile)return{v:S.profile.purse+S.profile.bank,src:'profile'};return null}
 function renderStrats(all){
@@ -677,7 +706,7 @@ function renderPlan(s,b){
     if(req.length)h.push(`<div class="callout info">🔒 <div>Requirements: ${req.map(esc).join(' · ')}</div></div>`);
   }
   const upR=s.roots.filter(r=>r.ups);
-  if(upR.length){h.push(`<h3><span class="st">Step ${++step}</span>Apply upgrades<span class="amt">${fmt(upR.reduce((a,r)=>a+r.upCost,0))}</span></h3><p class="lead">Once each piece is done: unlock its gem slots and add the gems, apply enchant books in an anvil, reforge at the Blacksmith, then add the Recombobulator and potato books.</p>`);
+  if(upR.length){h.push(`<h3><span class="st">Step ${++step}</span>Apply upgrades<button class="btn sm upbtn" data-upg="0" style="margin-left:10px">✨ Edit upgrades</button><span class="amt">${fmt(upR.reduce((a,r)=>a+r.upCost,0))}</span></h3><p class="lead">Once each piece is done: unlock its gem slots and add the gems, apply enchant books in an anvil, reforge at the Blacksmith, then add the Recombobulator and potato books.</p>`);
     upR.forEach(r=>{const det=r.ups.map(c=>`${num(c.qty)} ${name(c.id)}`).join(' · ');h.push(li('up:'+r.id,r.qty+'×',name(r.id)+' upgrades',esc(det),fmt(r.upCost),'','<span class="badge" style="background:var(--goldbg);color:var(--gold)">BUILD</span>'))})}
   // funding
   if(b&&b.v<s.total&&S.profile){const short=s.total-b.v;const used=s.owned;const cands=[];
@@ -722,11 +751,10 @@ function renderTargets(){
   const t=$('#targets');
   if(!S.targets.length){t.innerHTML='<div class="empty">No items yet.<br>Search above or tap a preset.</div>';return}
   t.innerHTML=S.targets.map((x,i)=>`<div class="tgt">${ic(x.id,'sm')}<span class="nm" title="${esc(x.id)}">${esc(name(x.id))}</span>${pinBtn(x.id)}<input type="number" min="1" value="${x.qty}" data-i="${i}"><button class="x" data-rm="${i}" title="Remove">×</button>
-      <div class="tup"><button class="btn" data-upg="${i}">⚙ Upgrades</button><small class="${x.up?'has':''}">${x.up?esc(upSummary(x))||'None selected':'Gems, enchants, reforge, recomb…'}</small></div></div>`).join('')+
+      <div class="tup"><button class="btn upbtn" data-upg="${i}">✨ Upgrades${x.up?' · '+fmt(upCostOf(x)):''}</button><small class="${x.up?'has':''}">${x.up?esc(upSummary(x))||'None selected':'Gems, enchants, reforge, recomb…'}</small></div></div>`).join('')+
     `<button class="btn ghost sm" id="clearT" style="align-self:flex-end;margin-top:4px">Clear all</button>`;
   $$('#targets input').forEach(e=>e.onchange=()=>{S.targets[e.dataset.i].qty=Math.max(1,parseInt(e.value)||1);saveT();recompute()});
   $$('#targets [data-rm]').forEach(e=>e.onclick=()=>{S.targets.splice(e.dataset.rm,1);saveT();recompute()});
-  $$('[data-upg]').forEach(e=>e.onclick=()=>openUp(+e.dataset.upg));
   $('#clearT').onclick=()=>{S.targets=[];saveT();recompute()};
 }
 function addTarget(id,qty=1){const ex=S.targets.find(t=>t.id===id);if(ex)ex.qty+=qty;else S.targets.push({id,qty});saveT();recompute()}
@@ -749,14 +777,21 @@ function bindSearch(inp,box,onPick,filter){let act=0,res=[];
 let MI=-1,recT=null;
 const unitP=id=>{const m=market(id);return isFinite(m.unit)?m.unit:null};
 const fP=id=>market(id).src==='TABLE'?'ench. table':fmt(unitP(id));
-function openUp(i){MI=i;const t=S.targets[i];if(!t.up)t.up=recommended(t.id);saveT();
-  Promise.all(upgradeList(t).map(x=>S.bz[x[0]]?0:lowestBin(x[0]))).then(()=>{renderModal()});
-  ['GEMSTONE_CHAMBER','JADERALD'].forEach(x=>{if(!S.bz[x])lowestBin(x)});
-  renderModal();$('#modal').classList.add('on');document.body.style.overflow='hidden'}
-function closeUp(){$('#modal').classList.remove('on');document.body.style.overflow='';MI=-1;recompute()}
-function upChanged(){saveT();renderModal();const t=S.targets[MI];
-  Promise.all(upgradeList(t).filter(x=>!S.bz[x[0]]&&!(x[0] in S.ahCache)).map(x=>lowestBin(x[0]))).then(n=>{if(n.length&&MI>=0)renderModal()})}
-function renderModal(){if(MI<0)return;const t=S.targets[MI],u=t.up,m=S.meta[t.id]||{};
+const upCostOf=t=>upgradeList(t).reduce((a,[id,n])=>a+(unitP(id)||0)*n,0)*t.qty;
+function upTabOn(){return $('#tab-ups').style.display!=='none'}
+function openUp(i){MI=i;const b=$('#subtabs [data-t="ups"]');if(!upTabOn())b.click();else renderUpTab();
+  setTimeout(()=>$('#resBody').querySelector('.card:has(#subtabs)').scrollIntoView({behavior:'smooth',block:'start'}),30)}
+function renderUpTab(){if(!S.targets.length){$('#tab-ups').innerHTML='';return}if(MI<0||MI>=S.targets.length)MI=0;const t=S.targets[MI];
+  if(t.up){Promise.all(upgradeList(t).filter(x=>!S.bz[x[0]]&&!(x[0] in S.ahCache)).map(x=>lowestBin(x[0]))).then(n=>{if(n.length&&upTabOn())renderModal()});
+    ['GEMSTONE_CHAMBER','JADERALD','RECOMBOBULATOR_3000'].forEach(x=>{if(!S.bz[x]&&!(x in S.ahCache))lowestBin(x)})}
+  renderModal()}
+let upRT=null;function closeUp(){recompute()}
+function upChanged(){saveT();renderModal();renderTargets();clearTimeout(upRT);upRT=setTimeout(()=>recompute(),450);const t=S.targets[MI];if(!t.up)return;
+  Promise.all(upgradeList(t).filter(x=>!S.bz[x[0]]&&!(x[0] in S.ahCache)).map(x=>lowestBin(x[0]))).then(n=>{if(n.length&&upTabOn())renderModal()})}
+function upPicker(){return S.targets.length>1?`<div class="upick">${S.targets.map((x,k)=>`<button data-pick="${k}" class="${k===MI?'on':''}">${ic(x.id,'sm')}${esc(name(x.id))}<small>${x.up?fmt(upCostOf(x)):'none'}</small></button>`).join('')}</div>`:''}
+function renderModal(){if(MI<0)return;const H=$('#tab-ups');const t=S.targets[MI],u=t.up,m=S.meta[t.id]||{};
+  if(!u){H.innerHTML=upPicker()+`<div class="upempty">${ic(t.id,'xl')}<h3 style="margin:10px 0 0">${esc(name(t.id))}</h3><p>No upgrades yet. Add gems, enchants, a reforge, a recomb and potato books to price the full build.</p>
+    <div class="row" style="justify-content:center;gap:8px"><button class="btn primary" data-act="rec">✨ Add recommended build</button><button class="btn" data-act="clear">Start blank</button></div></div>`;return}
   const list=upgradeList(t);const grp=g=>list.filter(x=>x[2]===g).reduce((a,[id,n])=>a+(unitP(id)||0)*n,0);
   const tot=list.reduce((a,[id,n])=>a+(unitP(id)||0)*n,0);const unknown=list.filter(([id])=>unitP(id)==null);
   const slots=(m.g||[]).map(([st,costs],i)=>{const g=u.gems[i]||{on:false,tier:'FLAWLESS'};const gid=gemId(st,g);const col=GCOL[GEMS.includes(st)?st:(g.type||GENERIC[st]?.[0])]||'#888';
@@ -767,9 +802,9 @@ function renderModal(){if(MI<0)return;const t=S.targets[MI],u=t.up,m=S.meta[t.id
       ${GEMS.includes(st)?'':`<select class="sel" data-gtype="${i}">${(GENERIC[st]||GEMS).map(x=>`<option ${x===(g.type||GENERIC[st]?.[0])?'selected':''}>${x}</option>`).join('')}</select>`}
       <span class="unl">${unl}</span><span class="mono" style="font-size:12.5px">${fmt(unitP(gid))}</span></div>`}).join('');
   const sugg=enchSugg(t.id).filter(e=>!u.ench.includes(e));
-  $('#modal').innerHTML=`<div class="mbox">
+  H.innerHTML=upPicker()+`<div class="mbox">
     <div class="mhead">${ic(t.id,'xl')}<div style="flex:1;min-width:180px"><h3>${esc(name(t.id))}</h3><p>Full build: everything that goes on top of the base item${t.qty>1?` (×${t.qty})`:''}</p></div>
-      <button class="btn sm" data-act="rec">✨ Recommended</button><button class="btn sm" data-act="clear">Clear</button><button class="x" data-act="close" style="font-size:22px">×</button></div>
+      <button class="btn sm" data-act="rec">✨ Recommended</button><button class="btn sm" data-act="clear">Clear</button><button class="btn sm ghost" data-act="none" title="Remove all upgrades from this item">Remove</button></div>
     ${m.g?`<div class="msec"><h4>💎 Gemstone slots<span class="tot">${fmt(grp('Gemstones')+grp('Slot unlocks'))}</span></h4>${slots}
       <div class="mrow" style="margin-top:8px"><span class="muted" style="font-size:12px">Set all to:</span>${TIERS.slice(2).map(x=>`<button class="chip" data-alltier="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div></div>`:''}
     <div class="msec"><h4>📖 Enchantments<span class="tot">${fmt(grp('Enchantments'))}</span></h4>
@@ -788,19 +823,20 @@ function renderModal(){if(MI<0)return;const t=S.targets[MI],u=t.up,m=S.meta[t.id
     <div class="msec" style="border:0"><h4>➕ Anything else<span class="tot">${fmt(grp('Extra'))}</span></h4>
       <div class="search"><input class="in" id="xq" placeholder="Any item, e.g. Art of War, Gemstone Gauntlet, essence…" autocomplete="off"><div class="sugg" id="xsugg"></div></div>
       <div class="echips">${(u.extra||[]).map(([x,n],k)=>`<span class="echip">${ic(x,'sm')}${esc(name(x))}<input type="number" min="1" value="${n}" data-xq="${k}" style="width:56px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:2px 4px;text-align:center"><span class="pr">${fmt((unitP(x)||0)*n)}</span><button class="x" data-rmx="${k}">×</button></span>`).join('')}</div></div>
-    <div class="mfoot"><div><span class="muted" style="font-size:12px">Upgrades per item</span><div class="big">${fmt(tot)}</div></div>
+    <div class="mfoot"><div><span class="muted" style="font-size:12px">Upgrades per item${t.qty>1?` (×${t.qty} = ${fmt(tot*t.qty)})`:''}</span><div class="big">${fmt(tot)}</div></div>
       ${unknown.length?`<span class="muted" style="font-size:12px">${unknown.length} item(s) not priced yet</span>`:''}
-      <span style="flex:1"></span>${S.targets.length>1?'<button class="btn" data-act="copy">Copy to all targets</button>':''}<button class="btn primary" data-act="close">Done</button></div></div>`;
+      <span style="flex:1"></span>${S.targets.length>1?'<button class="btn" data-act="copy">Copy to all targets</button>':''}<span class="muted" style="font-size:12px">Changes apply to the plan automatically</span></div></div>`;
   bindSearch($('#eq'),$('#esugg'),id=>{if(!u.ench.includes(id)){u.ench=u.ench.filter(e=>e.replace(/_\d+$/,'')!==id.replace(/_\d+$/,''));u.ench.push(id)}upChanged()},id=>id.startsWith('ENCHANTMENT_'));
   bindSearch($('#rq'),$('#rsugg'),id=>{u.reforge=id;upChanged()},id=>(S.meta[id]||{}).c==='REFORGE_STONE');
   bindSearch($('#xq'),$('#xsugg'),id=>{(u.extra=u.extra||[]).push([id,1]);upChanged()});
   $('#refCost').onchange=e=>{u.refCost=parseCoins(e.target.value)||0;upChanged()};
 }
 document.addEventListener('DOMContentLoaded',()=>{});
-function modalEvents(){const M=$('#modal');
-  M.addEventListener('click',e=>{if(e.target===M)return closeUp();const t=S.targets[MI];if(!t)return;const u=t.up;const d=e.target.closest('[data-act],[data-alltier],[data-addench],[data-rmench],[data-rmx]');if(!d)return;
+function modalEvents(){const M=$('#tab-ups');
+  M.addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){MI=+pk.dataset.pick;return renderUpTab()}
+    const t=S.targets[MI];if(!t)return;const u=t.up;const d=e.target.closest('[data-act],[data-alltier],[data-addench],[data-rmench],[data-rmx]');if(!d)return;
     const a=d.dataset.act;
-    if(a==='close')return closeUp();
+    if(a==='none'){delete t.up;toast('Upgrades removed');return upChanged()}
     if(a==='rec'){t.up=recommended(t.id);toast('Applied recommended build')}
     else if(a==='clear')t.up={gems:{},ench:[],reforge:'',refCost:0,recomb:false,hpb:0,fpb:0,extra:[]};
     else if(a==='rmref')u.reforge='';
@@ -822,10 +858,29 @@ function modalEvents(){const M=$('#modal');
     else if(d.xq!=null)u.extra[+d.xq][1]=Math.max(1,+el.value||1);
     else return;upChanged()});
   M.addEventListener('input',e=>{const d=e.target.dataset;if(d.rng){const v=e.target.nextElementSibling;if(v)v.textContent=e.target.value}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MI>=0)closeUp()});
 }
 
 /* ============================ profile ============================ */
+S.man=Object.assign({coins:0,items:{}},ls.get('sbp.man',{}));S.who=ls.get('sbp.who',null);S.api=null;
+const saveMan=()=>ls.set('sbp.man',S.man);
+function mergeProf(){const A=S.api,M=S.man;
+  if(!A&&!M.coins&&!Object.values(M.items).some(n=>n>0)){S.profile=null}
+  else{const owned=Object.assign({},A?A.owned:{}),where={};if(A)for(const k in A.where)where[k]=new Set(A.where[k]);
+    for(const[id,n]of Object.entries(M.items))if(n>0){owned[id]=(owned[id]||0)+n;(where[id]=where[id]||new Set()).add('Added by you')}
+    S.profile={uuid:A?A.uuid:S.who&&S.who.uuid,uname:A?A.uname:(S.who&&S.who.uname)||'You',cute:A?A.cute:'entered by hand',pid:A&&A.pid,owned,where,
+      purse:(A?A.purse:0)+(M.coins||0),bank:A?A.bank:0,apiOff:A&&A.apiOff,bankOff:A&&A.bankOff,api:!!A}}
+  $('#profDot').style.display=S.profile?'':'none';
+  $('#ownHint').innerHTML=S.profile?`Using ${S.api?`items from <b>${esc(S.profile.uname)}</b> (${esc(S.profile.cute)})`:'the items you entered'} in <a href="#" data-goto="profile">My Profile</a>.`:'Add what you already own in <a href="#" data-goto="profile">My Profile</a> (no key needed).'}
+let profRT=null;const profChanged=()=>{saveMan();mergeProf();clearTimeout(profRT);profRT=setTimeout(()=>recompute(),400)};
+async function lookIgn(){const ign=$('#ign').value.trim();if(!ign){toast('Enter your username');return}
+  const btn=$('#lookIgn');btn.disabled=true;btn.textContent='…';
+  try{const pj=await getJSON('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(ign));
+    S.who={uuid:pj.data.player.raw_id,uname:pj.data.player.username};ls.set('sbp.who',S.who);ls.set('sbp.ign',S.who.uname);$('#ign').value=S.who.uname;
+    mergeProf();renderWho();renderProfile();toast('Found '+S.who.uname)}
+  catch(e){toast('Player not found')}
+  btn.disabled=false;btn.textContent='Look up'}
+function renderWho(){const W=S.who;$('#whoBox').innerHTML=W?`<div class="who"><img src="https://mc-heads.net/avatar/${W.uuid}/72" alt=""><span class="nm">${esc(W.uname)}</span>
+  <a class="btn sm" href="https://sky.shiiyu.moe/stats/${encodeURIComponent(W.uname)}" target="_blank" rel="noopener" title="Check your items and coins on SkyCrypt">SkyCrypt ↗</a></div>`:''}
 async function loadProfile(){
   const ign=$('#ign').value.trim(),key=$('#apikey').value.trim();
   if(!ign||!key){toast('Enter your username and API key');return}
@@ -833,14 +888,14 @@ async function loadProfile(){
   const btn=$('#loadProf');btn.disabled=true;btn.textContent='Loading…';
   try{
     const pj=await getJSON('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(ign));
-    const uuid=pj.data.player.raw_id,uname=pj.data.player.username;
+    const uuid=pj.data.player.raw_id,uname=pj.data.player.username;S.who={uuid,uname};ls.set('sbp.who',S.who);renderWho();
     const j=await getJSON(API+'/skyblock/profiles?uuid='+uuid,{headers:{'API-Key':key}});
     if(!j.profiles||!j.profiles.length)throw new Error('No SkyBlock profiles found');
     S._profiles={uuid,uname,list:j.profiles};
     const sel=ls.get('sbp.profId',null);const p=j.profiles.find(p=>p.profile_id===sel)||j.profiles.find(p=>p.selected)||j.profiles[0];
     await useProfile(p.profile_id);
   }catch(e){toast('Profile error: '+e.message);console.error(e)}
-  btn.disabled=false;btn.textContent='Load profile';
+  btn.disabled=false;btn.textContent='Import with key';
 }
 async function useProfile(pid){
   const {uuid,uname,list}=S._profiles;const p=list.find(x=>x.profile_id===pid);ls.set('sbp.profId',pid);
@@ -853,28 +908,56 @@ async function useProfile(pid){
   for(const[id,n]of Object.entries(inv.sacks_counts||{}))if(n>0)add(id,n,'Sacks');
   delete owned.undefined;
   const purse=(m.currencies&&m.currencies.coin_purse)||m.coin_purse||0;const bank=(p.banking&&p.banking.balance)||0;
-  const apiOff=!inv.inv_contents;
-  S.profile={uuid,uname,pid,cute:p.cute_name,owned,where,purse,bank,apiOff,bankOff:!p.banking};
+  S.api={uuid,uname,pid,cute:p.cute_name,owned,where,purse,bank,apiOff:!inv.inv_contents,bankOff:!p.banking};
   if(S.ah)for(const id of Object.keys(owned))if(!S.bz[id])await lowestBin(id);
-  $('#profDot').style.display='';renderProfile();recompute();toast(`Loaded ${uname} on ${p.cute_name}`);
+  mergeProf();renderProfile();recompute();toast(`Imported ${uname} on ${p.cute_name}`);
 }
+function planIds(){const s=lastSolve&&lastSolve[S.strat];if(!s)return[];const seen=new Map();
+  (function walk(ns){for(const n of ns){if(n.id!=='SKYBLOCK_COIN'&&n.src!=='TABLE'&&!(n.method==='buy'&&n.src==='TABLE')){const e=seen.get(n.id)||{id:n.id,qty:0,depth:n.depth,cost:0};e.qty+=n.qty;e.depth=Math.min(e.depth,n.depth);seen.set(n.id,e)}
+    walk(n.children||[]);if(n.ups)walk(n.ups)}})(s.roots);
+  return[...seen.values()].filter(e=>!e.id.startsWith('ENCHANTMENT_')||S.bz[e.id]).sort((a,b)=>a.depth-b.depth||(market(b.id).unit*b.qty||0)-(market(a.id).unit*a.qty||0))}
+function ownRow(id,need){const v=S.man.items[id]||0;const api=S.api&&S.api.owned[id]||0;
+  return `<div class="ownrow">${ic(id,'sm')}<span class="nm" title="${esc(id)}">${esc(name(id))}</span>${need!=null?`<span class="need">need ${num(need)}</span>`:''}${api?`<span class="need" title="Found by auto-import">+${num(api)} imported</span>`:''}
+    ${need!=null?`<button class="btn sm ghost mx" data-ownmax="${id}" data-n="${need}" title="I have all of these">All</button>`:''}<input type="number" min="0" placeholder="0" value="${v||''}" class="${v?'has':''}" data-own="${id}">
+    ${need==null?`<button class="x" data-ownrm="${id}" title="Remove">×</button>`:''}</div>`}
 function renderProfile(){
-  const P=S.profile;if(!P)return;
-  $('#profSel').innerHTML=S._profiles.list.length>1?`<label class="f">Profile</label><select class="in" id="pSel">${S._profiles.list.map(x=>`<option value="${x.profile_id}" ${x.profile_id===P.pid?'selected':''}>${esc(x.cute_name)}${x.selected?' (active)':''}${x.game_mode?' · '+x.game_mode:''}</option>`).join('')}</select>`:'';
-  if($('#pSel'))$('#pSel').onchange=e=>useProfile(e.target.value);
-  const rows=Object.entries(P.owned).map(([id,q])=>{const v=sellValue(id);return{id,q,unit:v?v.unit:null,src:v&&v.src,tot:v?v.unit*q:0}}).sort((a,b)=>b.tot-a.tot);
+  const P=S.profile,W=S.who;const plan=planIds();const inPlan=new Set(plan.map(e=>e.id));
+  const extra=Object.keys(S.man.items).filter(id=>!inPlan.has(id));
+  const rows=P?Object.entries(P.owned).map(([id,q])=>{const v=sellValue(id);return{id,q,unit:v?v.unit:null,src:v&&v.src,tot:v?v.unit*q:0}}).sort((a,b)=>b.tot-a.tot):[];
   const netItems=rows.reduce((a,r)=>a+r.tot,0);
-  $('#profBody').innerHTML=`<div class="card"><div class="row" style="gap:14px"><img class="avatar" src="https://mc-heads.net/avatar/${P.uuid}/88" alt=""><div><div style="font-size:18px;font-weight:800">${esc(P.uname)}</div><div class="muted">Profile: ${esc(P.cute)}</div></div>
-    <button class="btn sm" style="margin-left:auto" id="profRe">↻ Reload</button></div>
-    ${P.apiOff?'<div class="callout warn" style="margin-top:14px">⚠️ <div>Your <b>Inventory API is off</b>, so only sacks and coins can be read. See the steps on the left to turn it on.</div></div>':''}
-    ${P.bankOff?'<div class="callout info" style="margin-top:14px">🏦 <div>Banking API is off, so your bank balance shows as 0.</div></div>':''}
-    <div class="stats"><div class="stat"><span>Purse</span><b>${fmt(P.purse)}</b></div><div class="stat"><span>Bank</span><b>${fmt(P.bank)}</b></div><div class="stat"><span>Sellable item value</span><b>${fmt(netItems)}</b></div></div>
-    <input class="in" id="invQ" placeholder="Filter items…" style="margin-bottom:10px">
-    <table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Sell each</th><th class="num">Value</th><th></th></tr></thead><tbody id="invT"></tbody></table></div>`;
-  const draw=f=>{$('#invT').innerHTML=rows.filter(r=>!f||name(r.id).toLowerCase().includes(f)).slice(0,300).map(r=>`<tr><td><div class="cell">${ic(r.id)}${esc(name(r.id))}</div></td><td class="muted" style="font-size:12px">${[...P.where[r.id]].join(', ')}</td><td class="num">${num(r.q)}</td><td class="num">${r.unit?fmt(r.unit)+` <span class="badge ${r.src==='AH'?'b-ah':'b-bz'}">${r.src}</span>`:'<span class="muted">—</span>'}</td><td class="num">${r.tot?fmt(r.tot):'—'}</td><td style="width:30px">${pinBtn(r.id)}</td></tr>`).join('')||'<tr><td colspan=6 class="muted" style="text-align:center;padding:20px">No items</td></tr>'};
-  draw('');$('#invQ').oninput=e=>draw(e.target.value.toLowerCase());$('#profRe').onclick=loadProfile;
-  $('#ownHint').innerHTML=`Using items from <b>${esc(P.uname)}</b> (${esc(P.cute)}).`;
+  if(S._profiles)$('#profSel').innerHTML=S._profiles.list.length>1?`<label class="f">Profile</label><select class="in" id="pSel">${S._profiles.list.map(x=>`<option value="${x.profile_id}" ${S.api&&x.profile_id===S.api.pid?'selected':''}>${esc(x.cute_name)}${x.selected?' (active)':''}${x.game_mode?' · '+x.game_mode:''}</option>`).join('')}</select>`:'';
+  if($('#pSel'))$('#pSel').onchange=e=>useProfile(e.target.value);
+  $('#profBody').innerHTML=`<div class="card"><div class="row" style="gap:14px">${W?`<img class="avatar" src="https://mc-heads.net/avatar/${W.uuid}/88" alt="">`:'<div class="big" style="font-size:40px">👤</div>'}
+      <div><div style="font-size:18px;font-weight:800">${esc(W?W.uname:'Your stuff')}</div><div class="muted">${S.api?'Auto-imported from '+esc(S.api.cute)+' + your entries':'Entered by hand · saved in this browser'}</div></div>
+      ${S.api?'<button class="btn sm" style="margin-left:auto" id="profRe">↻ Re-import</button>':''}</div>
+    ${S.api&&S.api.apiOff?'<div class="callout warn" style="margin-top:14px">⚠️ <div>Your <b>Inventory API is off</b>, so only sacks and coins were imported.</div></div>':''}
+    <div class="stats"><div class="stat"><span>Coins</span><b>${fmt(P?P.purse+P.bank:0)}</b></div><div class="stat"><span>Items entered</span><b>${Object.values(S.man.items).filter(n=>n>0).length}</b></div><div class="stat"><span>Sellable item value</span><b>${fmt(netItems)}</b></div></div></div>
+  <div class="card"><h2>📦 What do you already have?</h2>
+    <p class="sub">${plan.length?`Everything your current plan uses. Type how many you have and the plan only buys the rest.${W?` Not sure? <a href="https://sky.shiiyu.moe/stats/${encodeURIComponent(W.uname)}" target="_blank" rel="noopener">Check SkyCrypt ↗</a>`:''}`:'Add an item in the Planner first, and every material it needs will show up here.'}</p>
+    ${plan.length?`<div>${plan.map(e=>ownRow(e.id,e.qty)).join('')}</div>`:''}
+    <h4 style="margin:18px 0 8px;font-size:13.5px">Other items you could sell</h4>
+    <div class="search"><input class="in" id="ownQ" placeholder="Add any item you own, e.g. Hyperion, Enchanted Diamond…" autocomplete="off"><div class="sugg" id="ownSugg"></div></div>
+    <div style="margin-top:6px">${extra.map(id=>ownRow(id,null)).join('')}</div>
+    ${Object.keys(S.man.items).length?'<button class="btn ghost sm" id="ownClear" style="margin-top:10px">Clear my entries</button>':''}</div>
+  ${S.api?`<div class="card"><h2>🔎 Imported inventory</h2><input class="in" id="invQ" placeholder="Filter items…" style="margin-bottom:10px">
+    <table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Sell each</th><th class="num">Value</th><th></th></tr></thead><tbody id="invT"></tbody></table></div>`:''}`;
+  bindSearch($('#ownQ'),$('#ownSugg'),id=>{S.man.items[id]=S.man.items[id]||1;profChanged();renderProfile();setTimeout(()=>{const i=$(`[data-own="${id}"]`);if(i){i.focus();i.select()}},0)});
+  if(S.api){const draw=f=>{$('#invT').innerHTML=rows.filter(r=>!f||name(r.id).toLowerCase().includes(f)).slice(0,300).map(r=>`<tr><td><div class="cell">${ic(r.id)}${esc(name(r.id))}</div></td><td class="muted" style="font-size:12px">${[...P.where[r.id]].join(', ')}</td><td class="num">${num(r.q)}</td><td class="num">${r.unit?fmt(r.unit)+` <span class="badge ${r.src==='AH'?'b-ah':'b-bz'}">${r.src}</span>`:'<span class="muted">—</span>'}</td><td class="num">${r.tot?fmt(r.tot):'—'}</td><td style="width:30px">${pinBtn(r.id)}</td></tr>`).join('')||'<tr><td colspan=6 class="muted" style="text-align:center;padding:20px">No items</td></tr>'};
+    draw('');$('#invQ').oninput=e=>draw(e.target.value.toLowerCase());$('#profRe').onclick=loadProfile}
+  if($('#ownClear'))$('#ownClear').onclick=()=>{S.man.items={};profChanged();renderProfile()};
 }
+function profEvents(){const B=$('#profBody');
+  B.addEventListener('input',e=>{const id=e.target.dataset.own;if(!id)return;const n=Math.max(0,parseInt(e.target.value)||0);
+    if(n)S.man.items[id]=n;else if(!S.man.items[id]||e.target.closest('.ownrow').querySelector('[data-ownmax]'))delete S.man.items[id];else S.man.items[id]=0;
+    e.target.classList.toggle('has',n>0);profChanged()});
+  B.addEventListener('focusout',e=>{if(e.target.dataset.own)renderStatsOnly()});
+  B.addEventListener('click',e=>{const m=e.target.closest('[data-ownmax]');if(m){S.man.items[m.dataset.ownmax]=+m.dataset.n;profChanged();const i=m.parentNode.querySelector('input');i.value=m.dataset.n;i.classList.add('has');return}
+    const r=e.target.closest('[data-ownrm]');if(r){delete S.man.items[r.dataset.ownrm];profChanged();renderProfile()}});
+  $('#manCoins').value=S.man.coins?fmt(S.man.coins):'';
+  $('#manCoins').onchange=e=>{S.man.coins=parseCoins(e.target.value)||0;e.target.value=S.man.coins?fmt(S.man.coins):'';profChanged();renderProfile()};
+  $('#lookIgn').onclick=lookIgn;$('#ign').onkeydown=e=>{if(e.key==='Enter')lookIgn()};
+}
+function renderStatsOnly(){const P=S.profile;const st=$('#profBody .stats');if(!st)return;const b=st.querySelectorAll('.stat b');b[0].textContent=fmt(P?P.purse+P.bank:0);b[1].textContent=Object.values(S.man.items).filter(n=>n>0).length}
 
 /* ============================ pins / watch ============================ */
 function priceOf(id){const p=S.bz[id];
@@ -925,13 +1008,13 @@ function renderWatch(){
 async function addWatch(id){if(!isPinned(id))await togglePin(id)}
 
 /* ============================ wiring ============================ */
-function go(p){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+p));window.scrollTo({top:0})}
+function go(p){if(p==='profile')renderProfile();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+p));window.scrollTo({top:0})}
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
 document.addEventListener('click',e=>{const pb=e.target.closest('[data-pin]');if(pb){e.preventDefault();e.stopPropagation();hideTip();togglePin(pb.dataset.pin);return}const g=e.target.closest('[data-goto]');if(g){e.preventDefault();go(g.dataset.goto)}});
 $('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-pr="${i}">${esc(p.label)}</button>`).join('');
 $$('[data-pr]').forEach(b=>b.onclick=()=>{const P=PRESETS[b.dataset.pr];S.targets=P.items.map(([id,qty])=>P.full?{id,qty,up:recommended(id)}:{id,qty});saveT();recompute();if(P.full)toast('Recommended upgrades added. Click ⚙ Upgrades to adjust.')});
 $('#heroDivan').onclick=()=>$('[data-pr="0"]').click();
-$$('#subtabs button').forEach(b=>b.onclick=()=>{$$('#subtabs button').forEach(x=>x.classList.toggle('on',x===b));['plan','tree','shop'].forEach(t=>$('#tab-'+t).style.display=t===b.dataset.t?'':'none')});
+$$('#subtabs button').forEach(b=>b.onclick=()=>{$$('#subtabs button').forEach(x=>x.classList.toggle('on',x===b));['plan','tree','shop','ups'].forEach(t=>$('#tab-'+t).style.display=t===b.dataset.t?'':'none');if(b.dataset.t==='ups')renderUpTab()});
 const bzHints={order:'Cheaper, but you wait for orders to fill.',instant:'Pricier, but you get the items right now.'};
 function syncSettings(){$$('#bzMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.set.bz));$('#bzHint').textContent=bzHints[S.set.bz];
   $('#budget').value=S.set.budget||'';$('#slots').value=S.set.slots;$('#quick').value=S.set.quick;$('#useOwned').checked=S.set.useOwned;$('#noCompact').checked=S.set.noCompact}
@@ -941,7 +1024,7 @@ $('#slots').onchange=e=>{S.set.slots=Math.min(7,Math.max(1,+e.target.value||1));
 $('#quick').onchange=e=>{S.set.quick=Math.min(30,Math.max(0,+e.target.value||0));saveSet();recompute()};
 $('#useOwned').onchange=e=>{S.set.useOwned=e.target.checked;saveSet();recompute()};
 $('#noCompact').onchange=e=>{S.set.noCompact=e.target.checked;saveSet();recompute()};
-$('#loadProf').onclick=loadProfile;$('#ign').value=ls.get('sbp.ign','');$('#apikey').value=ls.get('sbp.key','');
+$('#loadProf').onclick=loadProfile;$('#ign').value=ls.get('sbp.ign','');$('#apikey').value=ls.get('sbp.key','');if(ls.get('sbp.key',''))$('#apiBox').open=true;
 let upBusy=false,ahBusy=false;
 async function quickUpdate(){if(upBusy)return;upBusy=true;$$('.qup').forEach(b=>b.classList.add('busy'));
   const before=lastSolve&&lastSolve[S.strat]?lastSolve[S.strat].total:null;
@@ -958,7 +1041,8 @@ let autoT=null;$('#auto').onchange=e=>{clearInterval(autoT);if(e.target.checked)
 setInterval(()=>{if(S.bzTime){setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));$('#upAge').textContent='Bazaar prices from '+ago(S.bzTime)+' · press R to update'}},5000);
 
 (async function init(){
-  modalEvents();syncSettings();renderTargets();renderWatch();renderDock();
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-upg]');if(b){e.preventDefault();openUp(+b.dataset.upg)}});
+  modalEvents();profEvents();mergeProf();renderWho();renderProfile();syncSettings();renderTargets();renderWatch();renderDock();
   $('#heroIcons').innerHTML=['DIVAN_HELMET','DIVAN_CHESTPLATE','DIVAN_LEGGINGS','DIVAN_BOOTS'].map(i=>ic(i,'xl')).join('');
   bindSearch($('#q'),$('#sugg'),id=>addTarget(id));
   bindSearch($('#wq'),$('#wsugg'),id=>addWatch(id));
