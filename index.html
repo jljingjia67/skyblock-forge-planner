@@ -124,6 +124,21 @@ label.f{display:block;font-size:12px;color:var(--mute);font-weight:600;margin:12
 .b-forge{background:var(--orangebg);color:var(--orange)} .b-craft{background:var(--tealbg);color:var(--teal)}
 .b-own{background:var(--greenbg);color:var(--green)} .b-none{background:var(--redbg);color:var(--red)}
 .alloc{display:grid;gap:6px}
+.alloc .li .bar i.u{background:var(--purple)}.alloc .li .bar{display:flex}
+.part{display:flex;align-items:center;gap:12px;margin:26px -4px 4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(90deg,var(--goldbg),transparent)}
+.part.u{background:linear-gradient(90deg,var(--purplebg),transparent)}
+.part .pi{font-size:22px}.part h2{margin:0;font-size:17px}.part small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.part .pt{margin-left:auto;text-align:right;font-family:var(--mono);font-weight:800;font-size:16px}
+.part .pt .meter{width:140px;margin-top:6px}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:-2px 0 10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.li .qbtn{background:none;border:1px dashed transparent;border-radius:7px;padding:2px 4px;cursor:pointer;text-align:left}
+.li .qbtn:hover{border-color:var(--line2)}
+.li .qin{width:74px;font-family:var(--mono);font-size:13px;background:var(--panel);border:1px solid var(--gold);border-radius:7px;padding:3px 6px;color:inherit}
+.li.own{border-color:rgba(61,220,132,.35);background:linear-gradient(90deg,var(--greenbg),var(--bg))}
+.li.own .q{color:var(--green)}
+.li .undo{font-size:11.5px;padding:3px 8px}
+.li .prog{font-size:11px;color:var(--green);font-family:var(--mono)}
+.shop-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:700}.shop-h:first-of-type{margin-top:0}.shop-h .amt{margin-left:auto;font-family:var(--mono);color:var(--mute);font-size:13px}
 .alloc .li .bar{flex:0 0 120px;height:6px;background:var(--panel2);border-radius:9px;overflow:hidden}
 .alloc .li .bar i{display:block;height:100%;background:var(--gold)}
 .callout{padding:12px 14px;border-radius:12px;font-size:13px;margin:10px 0;display:flex;gap:10px;align-items:flex-start}
@@ -615,19 +630,21 @@ function solve(strat,noCompact=S.set.noCompact){
     if(ups.length){r.ups=ups.map(([id,n,g])=>{const c=expand(id,n*t.qty,1);c.group=g;return c});r.upCost=r.ups.reduce((a,c)=>a+c.cost,0);r.baseCost=r.cost;r.cost+=r.upCost;r.t=t}return r});
   // aggregate
   const leaves={},crafts={},forges={},owned={},missing={};let total=0;
-  (function walk(ns){for(const n of ns){
-    if(n.have)owned[n.id]=(owned[n.id]||0)+n.have;
-    if(n.method==='buy'){const L=leaves[n.id]||(leaves[n.id]={id:n.id,qty:0,cost:0,src:n.src});L.qty+=n.need;L.cost+=n.cost}
+  const sec={gear:{leaves:{},owned:{},crafts:{},forges:{},total:0},upg:{leaves:{},owned:{},crafts:{},forges:{},total:0}};
+  (function walk(ns,k){const X=sec[k];for(const n of ns){
+    if(n.have){owned[n.id]=(owned[n.id]||0)+n.have;X.owned[n.id]=(X.owned[n.id]||0)+n.have}
+    if(n.method==='buy'){for(const T of[leaves,X.leaves]){const L=T[n.id]||(T[n.id]={id:n.id,qty:0,cost:0,src:n.src});L.qty+=n.need;L.cost+=n.cost}}
     if(n.method==='none')missing[n.id]=(missing[n.id]||0)+n.need;
-    if(n.method==='craft'){const tgt=n.r.type==='forge'?forges:crafts;const k=n.id;const A=tgt[k]||(tgt[k]={id:n.id,crafts:0,out:0,r:n.r,depth:0});A.crafts+=n.crafts;A.out+=n.crafts*n.r.count;A.depth=Math.max(A.depth,n.depth)}
-    walk(n.children);if(n.ups)walk(n.ups)}})(roots);
+    if(n.method==='craft'){const f=n.r.type==='forge';for(const tgt of[f?forges:crafts,f?X.forges:X.crafts]){const A=tgt[n.id]||(tgt[n.id]={id:n.id,crafts:0,out:0,r:n.r,depth:0});A.crafts+=n.crafts;A.out+=n.crafts*n.r.count;A.depth=Math.max(A.depth,n.depth)}}
+    walk(n.children,k);if(n.ups)walk(n.ups,'upg')}})(roots,'gear');
   for(const l of Object.values(leaves))total+=l.cost;
+  for(const X of Object.values(sec))X.total=Object.values(X.leaves).reduce((a,l)=>a+l.cost,0);
   // forge time
   const q=1-(+S.set.quick||0)/100,slots=Math.max(1,+S.set.slots||1);
   const fl=Object.values(forges);let forgeSum=0,wall=0;const byD={};
   for(const f of fl){forgeSum+=f.crafts*f.r.duration*q;(byD[f.depth]=byD[f.depth]||[]).push(...Array(f.crafts).fill(f.r.duration*q))}
   for(const d of Object.keys(byD).sort((a,b)=>b-a)){const jobs=byD[d].sort((a,b)=>b-a),L=Array(slots).fill(0);for(const j of jobs){L.sort((a,b)=>a-b);L[0]+=j}wall+=Math.max(...L)}
-  return{strat,roots,leaves,crafts,forges,owned,missing,total,forgeSum,wall,ok:!Object.keys(missing).length};
+  return{strat,roots,leaves,crafts,forges,owned,missing,total,sec,forgeSum,wall,ok:!Object.keys(missing).length};
 }
 
 /* ============================ rendering: planner ============================ */
@@ -660,54 +677,66 @@ function badge(n){if(n.method==='owned')return'<span class="badge b-own">OWNED</
   return n.r.type==='forge'?`<span class="badge b-forge">FORGE ${fmtTime(n.r.duration)}</span>`:'<span class="badge b-craft">CRAFT</span>'}
 function renderResult(s){
   const b=budgetVal(),spend=s.total,ownedVal=Object.entries(s.owned).reduce((a,[id,q])=>a+(isFinite(market(id).unit)?market(id).unit*q:0),0);
-  const pct=b?Math.min(100,spend/b.v*100):0;
+  const pct=b?Math.min(100,spend/b.v*100):0;const prog=ownedVal+spend?ownedVal/(ownedVal+spend)*100:0;
   $('#sumbar').innerHTML=`
-    <div><span>Coins to spend</span><b>${fmt(spend)}</b></div>
+    <div><span>Coins still to spend</span><b>${fmt(spend)}</b><span>🛡 ${fmt(s.sec.gear.total)} · ✨ ${fmt(s.sec.upg.total)}</span></div>
     <div><span>${b?(b.src==='profile'?'Your coins (purse + bank)':'Budget'):'Budget'}</span><b>${b?fmt(b.v):'<span class="muted" style="font-size:13px">Not set</span>'}</b>${b?`<div class="meter ${spend>b.v?'over':''}"><i style="width:${pct}%"></i></div>`:''}</div>
-    <div><span>Owned items used</span><b class="${ownedVal?'save':''}">${ownedVal?fmt(ownedVal):'—'}</b></div>
+    <div><span title="Value of what you have vs. what is left to buy">Progress</span><b class="${ownedVal?'save':''}">${prog.toFixed(0)}%</b><div class="meter"><i style="width:${prog}%"></i></div></div>
     <div><span>Forge time (est.)</span><b>${s.wall?fmtTime(s.wall):'None'}</b>${s.forgeSum?`<span>${fmtTime(s.forgeSum)} of slot time</span>`:''}</div>`;
   renderPlan(s,b);renderTree(s);renderShop(s);
 }
 function li(key,q,label,sub,cost,costSub,bdg){const d=S.done[key];const id=key.slice(key.indexOf(':')+1);
   return `<div class="li ${d?'done':''}"><input type="checkbox" data-done="${esc(key)}" ${d?'checked':''}><span class="q">${q}</span>${ic(id,'lg')}<span class="nm">${esc(label)}${sub?`<small>${sub}</small>`:''}</span>${bdg||''}<span class="c">${cost}${costSub?`<small>${costSub}</small>`:''}</span>${pinBtn(id)}</div>`}
+let PL={craft:{}};
+function buyLine(l,bdg,cost,sub){return `<div class="li"><input type="checkbox" data-got="${esc(l.id)}" data-n="${l.qty}" title="Tick when you have all of these"><button class="q qbtn" data-part="${esc(l.id)}" data-n="${l.qty}" title="Have some already? Click to enter how many">${num(l.qty)}×</button>${ic(l.id,'lg')}<span class="nm">${esc(name(l.id))}</span>${bdg}<span class="c">${cost}${sub?`<small>${sub}</small>`:''}</span>${pinBtn(l.id)}</div>`}
+function ownLine(id,q){const man=S.man.items[id]||0;const v=isFinite(market(id).unit)?market(id).unit*q:0;
+  return `<div class="li own"><span style="width:16px;text-align:center;color:var(--green)">✓</span><span class="q">${num(q)}×</span>${ic(id,'lg')}<span class="nm">${esc(name(id))}<small>${man?'You have these':'From your imported profile'}</small></span><span class="badge b-own">HAVE</span><span class="c">${v?fmt(v):'—'}<small>value</small></span>${man?`<button class="btn sm ghost undo" data-unown="${esc(id)}" data-n="${q}" title="Move back to the buy list">Undo</button>`:''}</div>`}
+function sectionSteps(X,h,stepRef,isUp){const sum=a=>a.reduce((x,y)=>x+y,0);const N=()=>`Step ${++stepRef.n}`;
+  const own=Object.entries(X.owned);
+  if(own.length){h.push(`<h3><span class="st">${isUp?'✨':'🛡'} Have</span>Already got<span class="amt">${own.length} item${own.length>1?'s':''} · worth ${fmt(sum(own.map(([i,q])=>isFinite(market(i).unit)?market(i).unit*q:0)))}</span></h3>`);
+    own.forEach(([id,q])=>h.push(ownLine(id,q)))}
+  const L=Object.values(X.leaves).sort((a,b)=>b.cost-a.cost);
+  const bz=L.filter(l=>l.src==='BZ'),ah=L.filter(l=>l.src==='AH'),coins=L.filter(l=>l.src==='coins'),table=L.filter(l=>l.src==='TABLE');
+  if(bz.length){h.push(`<h3><span class="st">${N()}</span>${S.set.bz==='order'?'Place Bazaar buy orders':'Instant-buy from the Bazaar'}<span class="amt">${fmt(sum(bz.map(l=>l.cost)))}</span></h3>`);
+    if(!isUp)h.push(`<p class="lead">${S.set.bz==='order'?'Place these first so they fill while you do everything else. Prices are the top buy order + 0.1.':'Bought straight from sell offers. Large amounts are priced through the order book.'} Tick each one when you have it.</p>`);
+    bz.forEach(l=>h.push(buyLine(l,'<span class="badge b-bz">BAZAAR</span>',fmt(l.cost),fmt(l.cost/l.qty)+' ea')))}
+  if(ah.length){h.push(`<h3><span class="st">${N()}</span>Buy from the Auction House<span class="amt">${fmt(sum(ah.map(l=>l.cost)))}</span></h3><p class="lead">Lowest BIN right now. Search the item name in /ah.</p>`);
+    ah.forEach(l=>h.push(buyLine(l,'<span class="badge b-ah">AH</span>',fmt(l.cost),fmt(l.cost/l.qty)+' ea')))}
+  if(table.length){h.push(`<h3><span class="st">${N()}</span>Enchanting table<span class="amt">XP only</span></h3><p class="lead">These books don't trade on the Bazaar. Enchant them yourself at an enchanting table (costs XP, not coins).</p>`);
+    table.forEach(l=>h.push(buyLine(l,'<span class="badge b-own">TABLE</span>','free','')))}
+  if(coins.length){h.push(`<h3><span class="st">${N()}</span>Coin fees<span class="amt">${fmt(sum(coins.map(l=>l.cost)))}</span></h3>`)}
+  const steps=[...Object.values(X.crafts).map(c=>({...c,k:'craft'})),...Object.values(X.forges).map(c=>({...c,k:'forge'}))].sort((a,b)=>b.depth-a.depth||(a.k==='craft'?-1:1));
+  if(steps.length){const q=1-(+S.set.quick||0)/100;const wall=isUp?0:lastSolve&&lastSolve[S.strat]?lastSolve[S.strat].wall:0;
+    h.push(`<h3><span class="st">${N()}</span>Craft &amp; forge<span class="amt">${wall?'~'+fmtTime(wall):''}</span></h3><p class="lead">From the bottom of the tree up. Crafting is instant (/craft); forging is at the Dwarven Mines Forge with ${S.set.slots} slot${S.set.slots>1?'s':''}. Tick a step when it's done: the result counts as owned and its ingredients are used up.</p>`);
+    steps.forEach(c=>{PL.craft[c.id]={r:c.r,crafts:c.crafts,out:c.out};const ins=c.r.inputs.map(([i,n])=>`${num(n*c.crafts)} ${name(i)}`).join(' · ');
+      h.push(`<div class="li"><input type="checkbox" data-crafted="${esc(c.id)}" title="Tick when crafted"><span class="q">${num(c.out)}×</span>${ic(c.id,'lg')}<span class="nm">${esc(name(c.id))}<small>${c.k==='forge'?`${c.crafts} forge${c.crafts>1?'s':''} × ${fmtTime(c.r.duration*q)} · `:''}${esc(ins)}</small></span>${c.k==='forge'?`<span class="badge b-forge">FORGE</span>`:`<span class="badge b-craft">CRAFT</span>`}${pinBtn(c.id)}</div>`)});
+    const req=[...new Set(steps.map(c=>S.neu[c.id]&&(S.neu[c.id].req||'').replace(/^Requires:\s*/,'')).filter(Boolean))];
+    if(req.length)h.push(`<div class="callout info">🔒 <div>Requirements: ${req.map(esc).join(' · ')}</div></div>`)}
+  if(!own.length&&!L.length&&!steps.length)h.push(`<div class="empty" style="padding:14px">Nothing left to get here 🎉</div>`)}
+function partHead(icon,title,sub,X,cls){const ov=Object.entries(X.owned).reduce((a,[i,q])=>a+(isFinite(market(i).unit)?market(i).unit*q:0),0);const pr=ov+X.total?ov/(ov+X.total)*100:0;
+  return `<div class="part ${cls||''}"><span class="pi">${icon}</span><div><h2>${title}</h2><small>${sub}</small></div><div class="pt">${fmt(X.total)}<div class="meter" title="${pr.toFixed(0)}% gathered"><i style="width:${pr}%"></i></div></div></div>`}
 function renderPlan(s,b){
-  const h=[];let step=0;const sum=a=>a.reduce((x,y)=>x+y,0);
-  // allocation
-  const alloc=s.roots.map(r=>({id:r.id,nm:name(r.id)+(r.ups?' + upgrades':''),q:r.qty,c:r.cost}));
-  h.push(`<h3><span class="st">Overview</span>Budget allocation<span class="amt">${fmt(s.total)} total</span></h3><div class="alloc">`+
-    alloc.map(a=>`<div class="li"><span class="q">${a.q}×</span>${ic(a.id,'lg')}<span class="nm">${esc(a.nm)}</span><span class="bar"><i style="width:${s.total?a.c/s.total*100:0}%"></i></span><span class="c">${fmt(a.c)}</span>${pinBtn(a.id)}</div>`).join('')+`</div>`);
-  if(b){const left=b.v-s.total;h.push(left>=0?`<div class="callout good">✅ <div>You can afford this plan. You'll have <b>${fmt(left)}</b> left over${b.src==='profile'?' from your purse + bank':''}.</div></div>`
-    :`<div class="callout bad">⚠️ <div>You're <b>${fmt(-left)}</b> short. ${S.profile?'See <b>Funding</b> at the bottom for items you can sell.':'Load your profile to see which items you could sell.'}</div></div>`)}
+  const h=[];const stepRef={n:0};PL={craft:{}};
+  const anyUp=s.roots.some(r=>r.ups);
+  h.push(`<h3><span class="st">Overview</span>Budget allocation<span class="amt">${fmt(s.total)} left to spend</span></h3>`);
+  if(anyUp)h.push(`<div class="leg"><span><i style="background:var(--gold)"></i>Gear ${fmt(s.roots.reduce((a,r)=>a+(r.ups?r.baseCost:r.cost),0))}</span><span><i style="background:var(--purple)"></i>Upgrades ${fmt(s.roots.reduce((a,r)=>a+(r.upCost||0),0))}</span></div>`);
+  h.push(`<div class="alloc">`+s.roots.map(r=>{const g=r.ups?r.baseCost:r.cost,u=r.upCost||0;const T=s.total||1;
+    return `<div class="li"><span class="q">${r.qty}×</span>${ic(r.id,'lg')}<span class="nm">${esc(name(r.id))}${r.ups?`<small>gear ${fmt(g)} · upgrades ${fmt(u)}</small>`:''}</span><span class="bar"><i style="width:${g/T*100}%"></i><i class="u" style="width:${u/T*100}%"></i></span><span class="c">${fmt(r.cost)}</span>${pinBtn(r.id)}</div>`}).join('')+`</div>`);
+  if(b){const left=b.v-s.total;h.push(left>=0?`<div class="callout good">✅ <div>You can afford this plan. You'll have <b>${fmt(left)}</b> left over${b.src==='profile'?' from your coins':''}.</div></div>`
+    :`<div class="callout bad">⚠️ <div>You're <b>${fmt(-left)}</b> short. ${S.profile?'See <b>Funding</b> at the bottom for items you can sell.':'Add your items in My Profile to see what you could sell.'}</div></div>`)}
   if(s.strat==='optimal'&&lastSolve&&lastSolve.compactSave>1e5)h.push(`<div class="callout info">💎 <div>Crafting gems up from Rough would save another <b>${fmt(lastSolve.compactSave)}</b>, but it means buying and compacting millions of roughs. Turn off <b>Skip gemstone compacting</b> on the left to include it.</div></div>`);
   if(!s.ok)h.push(`<div class="callout warn">⚠️ <div>No price for: ${Object.keys(s.missing).map(name).map(esc).join(', ')}. ${S.ah?'These may be untradeable or have no listings right now.':'The Auction House is still loading. Prices will appear once it finishes.'}</div></div>`);
-  // owned
-  const own=Object.entries(s.owned);
-  if(own.length){h.push(`<h3><span class="st">Step ${++step}</span>Use what you already own<span class="amt">saves ${fmt(sum(own.map(([i,q])=>isFinite(market(i).unit)?market(i).unit*q:0)))}</span></h3>`);
-    own.forEach(([id,q])=>h.push(li('own:'+id,num(q)+'×',name(id),'From your profile',isFinite(market(id).unit)?fmt(market(id).unit*q):'—','value','<span class="badge b-own">OWNED</span>')))}
-  // bazaar
-  const L=Object.values(s.leaves).sort((a,b)=>b.cost-a.cost);
-  const bz=L.filter(l=>l.src==='BZ'),ah=L.filter(l=>l.src==='AH'),coins=L.filter(l=>l.src==='coins'),table=L.filter(l=>l.src==='TABLE');
-  if(bz.length){h.push(`<h3><span class="st">Step ${++step}</span>${S.set.bz==='order'?'Place Bazaar buy orders':'Instant-buy from the Bazaar'}<span class="amt">${fmt(sum(bz.map(l=>l.cost)))}</span></h3>`);
-    h.push(`<p class="lead">${S.set.bz==='order'?'Place these first so they fill while you do everything else. Prices are the top buy order + 0.1.':'Bought straight from sell offers. Large amounts are priced through the order book.'}</p>`);
-    bz.forEach(l=>h.push(li('bz:'+l.id,num(l.qty)+'×',name(l.id),'',fmt(l.cost),fmt(l.cost/l.qty)+' ea','<span class="badge b-bz">BAZAAR</span>')))}
-  if(ah.length){h.push(`<h3><span class="st">Step ${++step}</span>Buy from the Auction House<span class="amt">${fmt(sum(ah.map(l=>l.cost)))}</span></h3><p class="lead">Lowest BIN right now. Search the item name in /ah.</p>`);
-    ah.forEach(l=>h.push(li('ah:'+l.id,num(l.qty)+'×',name(l.id),'',fmt(l.cost),fmt(l.cost/l.qty)+' ea','<span class="badge b-ah">AH</span>')))}
-  if(table.length){h.push(`<h3><span class="st">Step ${++step}</span>Enchanting table<span class="amt">XP only</span></h3><p class="lead">These books don't trade on the Bazaar. Enchant them yourself at an enchanting table (costs XP, not coins).</p>`);
-    table.forEach(l=>h.push(li('tb:'+l.id,num(l.qty)+'×',name(l.id),'','free','','<span class="badge b-own">TABLE</span>')))}
-  if(coins.length){h.push(`<h3><span class="st">Step ${++step}</span>Coin fees<span class="amt">${fmt(sum(coins.map(l=>l.cost)))}</span></h3>`);}
-  // crafts & forge ordered by depth (deepest first)
-  const steps=[...Object.values(s.crafts).map(c=>({...c,k:'craft'})),...Object.values(s.forges).map(c=>({...c,k:'forge'}))].sort((a,b)=>b.depth-a.depth||(a.k==='craft'?-1:1));
-  if(steps.length){
-    const q=1-(+S.set.quick||0)/100;
-    h.push(`<h3><span class="st">Step ${++step}</span>Craft &amp; forge<span class="amt">${s.wall?'~'+fmtTime(s.wall):'instant'}</span></h3><p class="lead">In order from the bottom of the tree up. Crafting is instant (/craft). Forging happens at the Dwarven Mines Forge with ${S.set.slots} slot${S.set.slots>1?'s':''}.</p>`);
-    steps.forEach(c=>{const ins=c.r.inputs.map(([i,n])=>`${num(n*c.crafts)} ${name(i)}`).join(' · ');
-      h.push(li(c.k+':'+c.id,num(c.out)+'×',name(c.id),(c.k==='forge'?`${c.crafts} forge${c.crafts>1?'s':''} × ${fmtTime(c.r.duration*q)} — `:'')+esc(ins),'','',c.k==='forge'?`<span class="badge b-forge">FORGE</span>`:`<span class="badge b-craft">CRAFT</span>`))});
-    const req=[...new Set(steps.map(c=>S.neu[c.id]&&(S.neu[c.id].req||'').replace(/^Requires:\s*/,'')).filter(Boolean))];
-    if(req.length)h.push(`<div class="callout info">🔒 <div>Requirements: ${req.map(esc).join(' · ')}</div></div>`);
-  }
+  h.push(`<p class="hint" style="margin:12px 0 0">✔ Tick a line when you have it, or click its amount to enter a partial count. The plan updates and only shows what's left.</p>`);
+  // Part 1: gear
+  h.push(partHead('🛡','Part 1 · Get the gear','Materials, crafting and forging for the items themselves',s.sec.gear));
+  sectionSteps(s.sec.gear,h,stepRef,false);
+  // Part 2: upgrades
   const upR=s.roots.filter(r=>r.ups);
-  if(upR.length){h.push(`<h3><span class="st">Step ${++step}</span>Apply upgrades<button class="btn sm upbtn" data-upg="0" style="margin-left:10px">✨ Edit upgrades</button><span class="amt">${fmt(upR.reduce((a,r)=>a+r.upCost,0))}</span></h3><p class="lead">Once each piece is done: unlock its gem slots and add the gems, apply enchant books in an anvil, reforge at the Blacksmith, then add the Recombobulator and potato books.</p>`);
-    upR.forEach(r=>{const det=r.ups.map(c=>`${num(c.qty)} ${name(c.id)}`).join(' · ');h.push(li('up:'+r.id,r.qty+'×',name(r.id)+' upgrades',esc(det),fmt(r.upCost),'','<span class="badge" style="background:var(--goldbg);color:var(--gold)">BUILD</span>'))})}
+  if(upR.length){h.push(partHead('✨','Part 2 · Upgrades','Gems, slot unlocks, enchants, reforge, recomb and potato books',s.sec.upg,'u'));
+    sectionSteps(s.sec.upg,h,stepRef,true);
+    h.push(`<h3><span class="st">Step ${++stepRef.n}</span>Apply upgrades<button class="btn sm upbtn" data-upg="0" style="margin-left:10px">✨ Edit upgrades</button></h3><p class="lead">Once each piece is done: unlock its gem slots and add the gems, apply enchant books in an anvil, reforge at the Blacksmith, then add the Recombobulator and potato books.</p>`);
+    upR.forEach(r=>{const det=r.ups.map(c=>`${num(c.qty)} ${name(c.id)}`).join(' · ');h.push(li('up:'+r.id,r.qty+'×',name(r.id)+' upgrades applied',esc(det),fmt(r.upCost),'','<span class="badge" style="background:var(--purplebg);color:var(--purple)">APPLY</span>'))})}
+  else h.push(`<div class="part u" style="opacity:.8"><span class="pi">✨</span><div><h2>Upgrades</h2><small>None added. Add gems, enchants, reforge and more to price the full build.</small></div><button class="btn sm upbtn" data-upg="0" style="margin-left:auto">✨ Add upgrades</button></div>`);
   // funding
   if(b&&b.v<s.total&&S.profile){const short=s.total-b.v;const used=s.owned;const cands=[];
     for(const[id,q]of Object.entries(S.profile.owned)){const left=q-(used[id]||0);if(left<=0)continue;if(s.leaves[id])continue;const v=sellValue(id);if(!v||v.unit*left<1e4)continue;cands.push({id,q:left,unit:v.unit,src:v.src,tot:v.unit*left})}
@@ -719,6 +748,21 @@ function renderPlan(s,b){
   }
   $('#tab-plan').innerHTML=h.join('');
   $$('#tab-plan [data-done]').forEach(c=>c.onchange=()=>{S.done[c.dataset.done]=c.checked;ls.set('sbp.done',S.done);c.closest('.li').classList.toggle('done',c.checked)});
+}
+/* ---- have-tracking from the plan ---- */
+function addHave(id,n){if(!S.set.useOwned){S.set.useOwned=true;saveSet();syncSettings();toast('Turned on "Use items from my profile"')}
+  S.man.items[id]=Math.max(0,(S.man.items[id]||0)+n);if(!S.man.items[id])delete S.man.items[id]}
+function haveDone(msg){saveMan();mergeProf();recompute();if(msg)toast(msg)}
+function planEvents(){const P=$('#tab-plan');
+  P.addEventListener('change',e=>{const d=e.target.dataset;
+    if(d.got){addHave(d.got,+d.n);haveDone(`✓ Got ${num(+d.n)}× ${name(d.got)}`)}
+    else if(d.crafted){const c=PL.craft[d.crafted];if(!c)return;addHave(d.crafted,c.out);
+      for(const[i,n]of c.r.inputs){const have=S.man.items[i]||0;if(have)addHave(i,-Math.min(have,n*c.crafts))}
+      haveDone(`✓ Crafted ${num(c.out)}× ${name(d.crafted)}`)}});
+  P.addEventListener('click',e=>{const u=e.target.closest('[data-unown]');if(u){addHave(u.dataset.unown,-(+u.dataset.n));return haveDone('Moved back to the buy list')}
+    const q=e.target.closest('[data-part]');if(q){const id=q.dataset.part,max=+q.dataset.n;const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=max;inp.className='qin';inp.placeholder='have?';
+      q.replaceWith(inp);inp.focus();let doneF=false;const fin=ok=>{if(doneF)return;doneF=true;const n=Math.min(max,Math.max(0,parseInt(inp.value)||0));if(ok&&n){addHave(id,n);haveDone(`✓ Have ${num(n)} of ${num(max)}× ${name(id)}`)}else renderResult(lastSolve[S.strat])};
+      inp.onkeydown=ev=>{if(ev.key==='Enter')fin(true);else if(ev.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}});
 }
 function renderTree(s){
   let uid=0;
@@ -738,13 +782,15 @@ function renderTree(s){
   $$('#tab-tree [data-ov]').forEach(b=>b.onclick=()=>{const id=b.dataset.ov,m=b.dataset.m;if(S.overrides[id]===m)delete S.overrides[id];else S.overrides[id]=m;ls.set('sbp.ovr',S.overrides);recompute()});
 }
 function renderShop(s){
-  const L=Object.values(s.leaves).filter(l=>l.src!=='TABLE').sort((a,b)=>b.cost-a.cost);
-  if(!L.length){$('#tab-shop').innerHTML='<div class="empty">Nothing to buy. You own everything you need! 🎉</div>';return}
-  const txt=L.map(l=>`${num(l.qty)}x ${name(l.id)}`).join('\n');
-  $('#tab-shop').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted">${L.length} items · ${fmt(s.total)}</span><button class="btn sm" id="copyList">📋 Copy list</button></div>
-  <table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Each</th><th class="num">Total</th><th></th></tr></thead><tbody>
-  ${L.map(l=>`<tr><td><div class="cell">${ic(l.id)}${esc(name(l.id))}</div></td><td>${l.src==='AH'?'<span class="badge b-ah">AH</span>':l.src==='coins'?'<span class="badge b-own">COINS</span>':'<span class="badge b-bz">BAZAAR</span>'}</td><td class="num">${num(l.qty)}</td><td class="num">${fmt(l.cost/l.qty)}</td><td class="num">${fmt(l.cost)}</td><td style="width:30px">${pinBtn(l.id)}</td></tr>`).join('')}
-  </tbody></table>`;
+  const mk=X=>Object.values(X.leaves).filter(l=>l.src!=='TABLE').sort((a,b)=>b.cost-a.cost);
+  const G=mk(s.sec.gear),U=mk(s.sec.upg);
+  if(!G.length&&!U.length){$('#tab-shop').innerHTML='<div class="empty">Nothing to buy. You own everything you need! 🎉</div>';return}
+  const txt=[G.length?'GEAR\n'+G.map(l=>`${num(l.qty)}x ${name(l.id)}`).join('\n'):'',U.length?'UPGRADES\n'+U.map(l=>`${num(l.qty)}x ${name(l.id)}`).join('\n'):''].filter(Boolean).join('\n\n');
+  const tbl=(L)=>`<table><thead><tr><th>Item</th><th>Where</th><th class="num">Qty</th><th class="num">Each</th><th class="num">Total</th><th></th></tr></thead><tbody>
+  ${L.map(l=>`<tr><td><div class="cell">${ic(l.id)}${esc(name(l.id))}</div></td><td>${l.src==='AH'?'<span class="badge b-ah">AH</span>':l.src==='coins'?'<span class="badge b-own">COINS</span>':'<span class="badge b-bz">BAZAAR</span>'}</td><td class="num">${num(l.qty)}</td><td class="num">${fmt(l.cost/l.qty)}</td><td class="num">${fmt(l.cost)}</td><td style="width:30px">${pinBtn(l.id)}</td></tr>`).join('')}</tbody></table>`;
+  $('#tab-shop').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted">${G.length+U.length} lines · ${fmt(s.total)}</span><button class="btn sm" id="copyList">📋 Copy list</button></div>
+  ${G.length?`<div class="shop-h">🛡 Gear<span class="amt">${fmt(s.sec.gear.total)}</span></div>${tbl(G)}`:''}
+  ${U.length?`<div class="shop-h">✨ Upgrades<span class="amt">${fmt(s.sec.upg.total)}</span></div>${tbl(U)}`:''}`;
   $('#copyList').onclick=()=>{navigator.clipboard.writeText(txt).then(()=>toast('Shopping list copied'))};
 }
 function renderTargets(){
@@ -913,8 +959,8 @@ async function useProfile(pid){
   mergeProf();renderProfile();recompute();toast(`Imported ${uname} on ${p.cute_name}`);
 }
 function planIds(){const s=lastSolve&&lastSolve[S.strat];if(!s)return[];const seen=new Map();
-  (function walk(ns){for(const n of ns){if(n.id!=='SKYBLOCK_COIN'&&n.src!=='TABLE'&&!(n.method==='buy'&&n.src==='TABLE')){const e=seen.get(n.id)||{id:n.id,qty:0,depth:n.depth,cost:0};e.qty+=n.qty;e.depth=Math.min(e.depth,n.depth);seen.set(n.id,e)}
-    walk(n.children||[]);if(n.ups)walk(n.ups)}})(s.roots);
+  (function walk(ns,k){for(const n of ns){if(n.id!=='SKYBLOCK_COIN'&&n.src!=='TABLE'){const key=k+'|'+n.id;const e=seen.get(key)||{id:n.id,sec:k,qty:0,depth:n.depth,cost:0};e.qty+=n.qty;e.depth=Math.min(e.depth,n.depth);seen.set(key,e)}
+    walk(n.children||[],k);if(n.ups)walk(n.ups,'upg')}})(s.roots,'gear');
   return[...seen.values()].filter(e=>!e.id.startsWith('ENCHANTMENT_')||S.bz[e.id]).sort((a,b)=>a.depth-b.depth||(market(b.id).unit*b.qty||0)-(market(a.id).unit*a.qty||0))}
 function ownRow(id,need){const v=S.man.items[id]||0;const api=S.api&&S.api.owned[id]||0;
   return `<div class="ownrow">${ic(id,'sm')}<span class="nm" title="${esc(id)}">${esc(name(id))}</span>${need!=null?`<span class="need">need ${num(need)}</span>`:''}${api?`<span class="need" title="Found by auto-import">+${num(api)} imported</span>`:''}
@@ -934,7 +980,8 @@ function renderProfile(){
     <div class="stats"><div class="stat"><span>Coins</span><b>${fmt(P?P.purse+P.bank:0)}</b></div><div class="stat"><span>Items entered</span><b>${Object.values(S.man.items).filter(n=>n>0).length}</b></div><div class="stat"><span>Sellable item value</span><b>${fmt(netItems)}</b></div></div></div>
   <div class="card"><h2>📦 What do you already have?</h2>
     <p class="sub">${plan.length?`Everything your current plan uses. Type how many you have and the plan only buys the rest.${W?` Not sure? <a href="https://sky.shiiyu.moe/stats/${encodeURIComponent(W.uname)}" target="_blank" rel="noopener">Check SkyCrypt ↗</a>`:''}`:'Add an item in the Planner first, and every material it needs will show up here.'}</p>
-    ${plan.length?`<div>${plan.map(e=>ownRow(e.id,e.qty)).join('')}</div>`:''}
+    ${plan.filter(e=>e.sec==='gear').length?`<div class="shop-h">🛡 Gear</div><div>${plan.filter(e=>e.sec==='gear').map(e=>ownRow(e.id,e.qty)).join('')}</div>`:''}
+    ${plan.filter(e=>e.sec==='upg').length?`<div class="shop-h">✨ Upgrades</div><div>${plan.filter(e=>e.sec==='upg').map(e=>ownRow(e.id,e.qty)).join('')}</div>`:''}
     <h4 style="margin:18px 0 8px;font-size:13.5px">Other items you could sell</h4>
     <div class="search"><input class="in" id="ownQ" placeholder="Add any item you own, e.g. Hyperion, Enchanted Diamond…" autocomplete="off"><div class="sugg" id="ownSugg"></div></div>
     <div style="margin-top:6px">${extra.map(id=>ownRow(id,null)).join('')}</div>
@@ -1042,7 +1089,7 @@ setInterval(()=>{if(S.bzTime){setPill('#pBz','ok','Bazaar · '+ago(S.bzTime));$(
 
 (async function init(){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-upg]');if(b){e.preventDefault();openUp(+b.dataset.upg)}});
-  modalEvents();profEvents();mergeProf();renderWho();renderProfile();syncSettings();renderTargets();renderWatch();renderDock();
+  modalEvents();profEvents();planEvents();mergeProf();renderWho();renderProfile();syncSettings();renderTargets();renderWatch();renderDock();
   $('#heroIcons').innerHTML=['DIVAN_HELMET','DIVAN_CHESTPLATE','DIVAN_LEGGINGS','DIVAN_BOOTS'].map(i=>ic(i,'xl')).join('');
   bindSearch($('#q'),$('#sugg'),id=>addTarget(id));
   bindSearch($('#wq'),$('#wsugg'),id=>addWatch(id));
